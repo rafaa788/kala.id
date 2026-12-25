@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#C84B31">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Kala.id — Flagship Fashion Store</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        charcoal: '#141414',
+                        ink: '#1F1F1F',
+                        terracotta: '#C84B31',
+                        'terracotta-dark': '#A63A23',
+                        'terracotta-soft': '#FDF0ED',
+                        coral: '#E5484D',
+                        surface: '#F6F5F2',
+                        stonebg: '#EAE7E1',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="app-body antialiased text-charcoal">
+
+    <!-- ==================================================
+         DESKTOP TOP NAV (hidden di mobile)
+         ================================================== -->
+    <header class="desktop-topnav hidden lg:block">
+        <div class="max-w-[1440px] mx-auto px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl font-extrabold tracking-tight">Kala<span class="text-terracotta">.id</span></span>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-md bg-charcoal text-white">Studio</span>
+            </div>
+
+            <nav class="flex items-center gap-1">
+                <button onclick="switchTab('home')" class="desktop-nav-link">Beranda</button>
+                <button onclick="switchTab('wishlist')" class="desktop-nav-link">Favorit</button>
+                <button onclick="switchTab('cart')" class="desktop-nav-link">Keranjang</button>
+                <button onclick="switchTab('profile')" class="desktop-nav-link">Profil</button>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="desktop-search" type="text" placeholder="Cari produk..."
+                        class="w-64 pl-9 pr-3 py-2 bg-surface rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-charcoal/15">
+                </div>
+                <button onclick="switchTab('cart')" class="relative p-2.5 rounded-full bg-surface hover:bg-neutral-200 transition" aria-label="Keranjang">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="desktop-cart-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-coral text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================================================
+         MOBILE APP SHELL (visible mobile & tablet)
+         ================================================== -->
+    <div class="mobile-shell lg:hidden">
+
+        <!-- Mobile Status Bar (disembunyikan di device asli karena OS yg render) -->
+        <div class="mobile-statusbar hidden sm:flex bg-white px-5 pt-3 pb-1.5 items-center justify-between text-[11px] font-bold text-charcoal select-none z-30 shrink-0">
+            <span id="status-time">01:06</span>
+            <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold">5G</span>
+                <span>92%</span>
+            </div>
+        </div>
+
+        <!-- Mobile Header -->
+        <header id="app-header" class="bg-white/95 backdrop-blur-md px-4 pb-3 pt-3 border-b border-black/[0.06] z-20 shrink-0">
+            <div class="flex items-center justify-between mb-2.5">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[20px] font-extrabold tracking-tight leading-none">Kala<span class="text-terracotta">.id</span></span>
+                        <span class="text-[9px] font-extrabold uppercase tracking-widest px-1.5 py-0.5 rounded-md bg-charcoal text-white">Studio</span>
+                    </div>
+                    <button onclick="showToast('Lokasi: Sukatani, Depok')" class="flex items-center gap-1 text-[11px] text-neutral-500 mt-1">
+                        <i data-lucide="map-pin" class="w-3 h-3 text-terracotta"></i>
+                        <span>Dikirim ke <strong class="text-charcoal font-semibold">Sukatani, Depok</strong></span>
+                        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <button onclick="showToast('Ada 2 promo baru!')" class="relative p-2.5 rounded-full bg-surface active:scale-95" aria-label="Notifikasi">
+                    <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-coral ring-2 ring-white"></span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="search-input" type="text" placeholder="Cari kemeja linen, outer, sneakers..."
+                        class="w-full pl-10 pr-8 py-2.5 bg-surface rounded-2xl text-[13px] font-medium focus:outline-none focus:ring-2 focus:ring-charcoal/15">
+                    <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-neutral-400" aria-label="Hapus">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <button onclick="scrollToProducts(); showToast('Pilih filter urutan di bawah')" class="p-2.5 rounded-2xl bg-charcoal text-white active:scale-95" aria-label="Filter">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Main -->
+        <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-6">
+
+            <!-- TAB HOME -->
+            <section id="tab-home" class="tab-screen space-y-5 pb-4">
+                <div class="px-4 pt-3.5">
+                    <div id="hero-carousel" class="relative overflow-hidden rounded-3xl h-[184px] shadow-md bg-charcoal select-none">
+                        <div id="carousel-track" class="flex h-full transition-transform duration-500"></div>
+                        <div id="carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="px-4 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1 text-coral font-extrabold text-[15px]">
+                                <i data-lucide="zap" class="w-4 h-4 fill-coral"></i>
+                                <span>FLASH SALE</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-[11px] font-extrabold text-white">
+                                <span id="timer-h" class="bg-charcoal px-1.5 py-0.5 rounded-md tabular-nums">02</span>
+                                <span class="text-charcoal">:</span>
+                                <span id="timer-m" class="bg-charcoal px-1.5 py-0.5 rounded-md tabular-nums">45</span>
+                                <span class="text-charcoal">:</span>
+                                <span id="timer-s" class="bg-coral px-1.5 py-0.5 rounded-md tabular-nums">18</span>
+                            </div>
+                        </div>
+                        <button onclick="selectSort('termurah'); scrollToProducts();" class="text-[11px] font-bold text-terracotta flex items-center">
+                            Lihat semua <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="flash-sale-track" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="px-4 flex items-center justify-between">
+                        <h3 class="text-[14px] font-extrabold">Kategori Pilihan</h3>
+                        <span id="product-count" class="text-[11px] font-semibold text-neutral-500">8 produk</span>
+                    </div>
+                    <div id="category-icons" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1"></div>
+                </div>
+
+                <div id="products-anchor" class="px-4 space-y-3">
+                    <h3 class="text-[15px] font-extrabold">Rekomendasi Untukmu</h3>
+                    <div id="sort-chips" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-0.5"></div>
+                    <div id="product-grid" class="grid grid-cols-2 gap-3"></div>
+                    <div id="home-empty" class="hidden py-12 text-center bg-white rounded-3xl border border-black/5">
+                        <p class="text-sm font-bold">Produk tidak ditemukan</p>
+                        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-charcoal text-white text-xs font-bold">Reset Filter</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB WISHLIST -->
+            <section id="tab-wishlist" class="tab-screen hidden p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-extrabold">Favorit Saya</h2>
+                        <p class="text-xs text-neutral-500 mt-0.5">Koleksi impian yang kamu simpan</p>
+                    </div>
+                    <span id="wishlist-count-pill" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-terracotta-soft text-terracotta">0 item</span>
+                </div>
+                <div id="wishlist-grid" class="grid grid-cols-2 gap-3"></div>
+                <div id="wishlist-empty" class="hidden py-16 text-center bg-white rounded-3xl border border-black/5 px-6">
+                    <div class="w-16 h-16 mx-auto rounded-3xl bg-terracotta-soft flex items-center justify-center text-terracotta mb-4">
+                        <i data-lucide="heart" class="w-8 h-8"></i>
+                    </div>
+                    <p class="text-base font-extrabold">Belum ada produk favorit</p>
+                    <p class="text-xs text-neutral-500 mt-1.5">Ketuk ikon hati untuk menyimpan produk.</p>
+                    <button onclick="switchTab('home')" class="mt-5 px-5 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-bold">Jelajahi Koleksi</button>
+                </div>
+            </section>
+
+            <!-- TAB CART -->
+            <section id="tab-cart" class="tab-screen hidden p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-xl font-extrabold">Keranjang</h2>
+                        <p class="text-xs text-neutral-500 mt-0.5">Pilih item untuk checkout</p>
+                    </div>
+                    <button id="clear-cart-btn" onclick="clearCart()" class="hidden text-xs font-bold text-coral">Hapus Semua</button>
+                </div>
+
+                <div id="cart-select-all-row" class="hidden bg-white rounded-2xl px-3.5 py-2.5 border border-black/5 flex items-center justify-between">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input id="select-all-checkbox" type="checkbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 accent-terracotta cursor-pointer">
+                        <span class="text-xs font-bold">Pilih Semua (<span id="selected-count">0</span>)</span>
+                    </label>
+                    <span class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                        <i data-lucide="truck" class="w-3.5 h-3.5"></i> Gratis Ongkir ≥ 350rb
+                    </span>
+                </div>
+
+                <div id="cart-items" class="space-y-3"></div>
+
+                <div id="promo-card" class="hidden bg-white rounded-3xl p-4 border border-black/5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="ticket-percent" class="w-4 h-4 text-terracotta"></i> Kode Voucher
+                        </span>
+                        <button onclick="fillPromoHint()" class="text-[10px] font-bold text-terracotta bg-terracotta-soft px-2 py-0.5 rounded-full">Pakai KALA20</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="promo-input" type="text" placeholder="Masukkan kode"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-terracotta/30">
+                        <button onclick="applyPromoCode()" class="px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-bold">Pakai</button>
+                    </div>
+                    <p id="promo-feedback" class="hidden text-[11px] font-semibold"></p>
+                </div>
+
+                <div id="cart-summary" class="hidden bg-white rounded-3xl p-4 border border-black/5 shadow-sm space-y-3">
+                    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">Ringkasan</h3>
+                    <div class="space-y-2 text-[13px]">
+                        <div class="flex justify-between text-neutral-600">
+                            <span>Subtotal (<span id="summary-qty">0</span>)</span>
+                            <span id="cart-subtotal" class="font-bold text-charcoal">Rp 0</span>
+                        </div>
+                        <div id="discount-row" class="hidden flex justify-between text-emerald-600">
+                            <span>Diskon (<span id="applied-code-label"></span>)</span>
+                            <span id="cart-discount" class="font-bold">-Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-neutral-600">
+                            <span>Ongkir (Depok)</span>
+                            <span id="cart-shipping" class="font-bold text-charcoal">Rp 15.000</span>
+                        </div>
+                        <div class="border-t border-dashed border-neutral-200 pt-2.5 flex justify-between items-center">
+                            <span class="font-extrabold">Total</span>
+                            <span id="cart-total" class="text-lg font-extrabold text-terracotta">Rp 0</span>
+                        </div>
+                    </div>
+                    <button id="checkout-btn" onclick="openCheckoutModal()" class="w-full py-3.5 rounded-2xl bg-charcoal text-white text-sm font-extrabold disabled:opacity-40">
+                        Checkout Sekarang
+                    </button>
+                </div>
+
+                <div id="cart-empty" class="hidden py-16 text-center bg-white rounded-3xl border border-black/5 px-6">
+                    <div class="w-16 h-16 mx-auto rounded-3xl bg-surface flex items-center justify-center text-neutral-400 mb-4">
+                        <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                    </div>
+                    <p class="text-base font-extrabold">Keranjang kosong</p>
+                    <p class="text-xs text-neutral-500 mt-1.5">Yuk mulai belanja!</p>
+                    <button onclick="switchTab('home')" class="mt-5 px-5 py-2.5 rounded-2xl bg-charcoal text-white text-xs font-bold">Mulai Belanja</button>
+                </div>
+            </section>
+
+            <!-- TAB PROFILE -->
+            <section id="tab-profile" class="tab-screen hidden p-4 space-y-4">
+                <div class="relative overflow-hidden bg-charcoal text-white rounded-3xl p-4 shadow-md">
+                    <div class="absolute -right-6 -top-8 w-32 h-32 rounded-full bg-terracotta/30 blur-2xl"></div>
+                    <div class="relative flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-white text-charcoal flex items-center justify-center text-lg font-extrabold">DP</div>
+                        <div class="flex-1 min-w-0">
+                            <h2 class="text-base font-extrabold truncate">Dika Pratama</h2>
+                            <p class="text-[11px] text-neutral-300 truncate">dika.pratama@email.com</p>
+                            <div class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15">
+                                <i data-lucide="award" class="w-3 h-3 text-amber-400"></i>
+                                <span>Member Silver • 1.240 Poin</span>
+                            </div>
+                        </div>
+                        <button onclick="showToast('Edit profil')" class="p-2 rounded-xl bg-white/10" aria-label="Edit Profil">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-4 border border-black/5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold">Pesanan Saya</h3>
+                        <button onclick="showToast('Riwayat pesanan')" class="text-[11px] font-bold text-terracotta flex items-center">Riwayat <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 text-center">
+                        <button onclick="showToast('1 menunggu pembayaran')" class="relative flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-surface">
+                            <span class="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-coral text-white text-[9px] font-extrabold flex items-center justify-center">1</span>
+                            <div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="wallet" class="w-[18px] h-[18px]"></i></div>
+                            <span class="text-[10px] font-semibold text-neutral-600 leading-tight">Belum Bayar</span>
+                        </button>
+                        <button onclick="showToast('2 dikemas')" class="relative flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-surface">
+                            <span class="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-terracotta text-white text-[9px] font-extrabold flex items-center justify-center">2</span>
+                            <div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="package" class="w-[18px] h-[18px]"></i></div>
+                            <span class="text-[10px] font-semibold text-neutral-600 leading-tight">Dikemas</span>
+                        </button>
+                        <button onclick="showToast('1 dikirim')" class="relative flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-surface">
+                            <span class="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-charcoal text-white text-[9px] font-extrabold flex items-center justify-center">1</span>
+                            <div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="truck" class="w-[18px] h-[18px]"></i></div>
+                            <span class="text-[10px] font-semibold text-neutral-600 leading-tight">Dikirim</span>
+                        </button>
+                        <button onclick="showToast('3 diberi ulasan')" class="relative flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-surface">
+                            <span class="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center">3</span>
+                            <div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="star" class="w-[18px] h-[18px]"></i></div>
+                            <span class="text-[10px] font-semibold text-neutral-600 leading-tight">Beri Nilai</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl overflow-hidden border border-black/5 shadow-sm divide-y divide-neutral-100">
+                    <button onclick="showToast('Alamat: Sukatani, Depok')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-surface text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="map-pin" class="w-4 h-4"></i></span>
+                            <div>
+                                <p class="text-[13px] font-bold">Alamat Pengiriman</p>
+                                <p class="text-[10px] text-neutral-400">Sukatani, Tapos, Depok</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                    </button>
+                    <button onclick="showToast('QRIS, GoPay, BCA VA')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-surface text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+                            <span class="text-[13px] font-bold">Metode Pembayaran</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                    </button>
+                    <button onclick="switchTab('cart'); setTimeout(fillPromoHint, 150);" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-surface text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-terracotta-soft flex items-center justify-center text-terracotta"><i data-lucide="ticket-percent" class="w-4 h-4"></i></span>
+                            <span class="text-[13px] font-bold">Voucher Saya</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-terracotta-soft text-terracotta">KALA20</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                        </div>
+                    </button>
+                    <button onclick="showToast('CS 24 jam')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-surface text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="help-circle" class="w-4 h-4"></i></span>
+                            <span class="text-[13px] font-bold">Pusat Bantuan</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                    </button>
+                </div>
+
+                <button onclick="showToast('Keluar dari sesi demo')" class="w-full py-3 rounded-2xl bg-white border border-black/5 text-xs font-extrabold text-coral">
+                    Keluar Akun
+                </button>
+            </section>
+        </main>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="mobile-bottomnav bg-white/95 backdrop-blur-md border-t border-black/[0.06] px-2 pt-2 pb-2.5 z-30 shrink-0">
+            <div class="grid grid-cols-4 gap-1">
+                <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 py-0.5">
+                    <span class="nav-pill px-4 py-1 rounded-full transition-all duration-200 bg-terracotta-soft text-terracotta">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                    </span>
+                    <span class="nav-label text-[10px] font-extrabold text-charcoal">Beranda</span>
+                </button>
+                <button data-tab="wishlist" onclick="switchTab('wishlist')" class="nav-btn flex flex-col items-center gap-1 py-0.5">
+                    <span class="nav-pill px-4 py-1 rounded-full transition-all duration-200 text-neutral-500">
+                        <i data-lucide="heart" class="w-5 h-5"></i>
+                    </span>
+                    <span class="nav-label text-[10px] font-semibold text-neutral-500">Favorit</span>
+                </button>
+                <button data-tab="cart" onclick="switchTab('cart')" class="nav-btn relative flex flex-col items-center gap-1 py-0.5">
+                    <span class="nav-pill relative px-4 py-1 rounded-full transition-all duration-200 text-neutral-500">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="cart-badge" class="hidden absolute -top-0.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-coral text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white">0</span>
+                    </span>
+                    <span class="nav-label text-[10px] font-semibold text-neutral-500">Keranjang</span>
+                </button>
+                <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex flex-col items-center gap-1 py-0.5">
+                    <span class="nav-pill px-4 py-1 rounded-full transition-all duration-200 text-neutral-500">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </span>
+                    <span class="nav-label text-[10px] font-semibold text-neutral-500">Profil</span>
+                </button>
+            </div>
+            <!-- iOS home indicator -->
+            <div class="hidden sm:flex mt-2.5 justify-center">
+                <div class="w-28 h-1 rounded-full bg-neutral-300"></div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================================================
+         DESKTOP MAIN CONTENT (visible lg+)
+         ================================================== -->
+    <div class="desktop-shell hidden lg:block">
+        <div class="max-w-[1440px] mx-auto px-8 py-6">
+
+            <!-- DESKTOP HOME -->
+            <div id="desktop-tab-home" class="desktop-tab-screen">
+                <!-- Hero + side promo -->
+                <div class="grid grid-cols-3 gap-5 mb-8">
+                    <div class="col-span-2 relative overflow-hidden rounded-3xl h-[340px] bg-charcoal shadow-lg">
+                        <div id="carousel-track-desktop" class="flex h-full transition-transform duration-500"></div>
+                        <div id="carousel-dots-desktop" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+                    </div>
+                    <div class="bg-terracotta-soft rounded-3xl p-6 flex flex-col justify-between border border-terracotta/10">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-terracotta text-white">Promo Spesial</span>
+                            <h3 class="text-2xl font-extrabold mt-3 leading-tight">Hemat 20%<br>pakai KALA20</h3>
+                            <p class="text-xs text-neutral-600 mt-2">Berlaku untuk semua produk. Min. belanja Rp 100.000.</p>
+                        </div>
+                        <button onclick="switchTab('cart'); setTimeout(fillPromoHint, 200);" class="w-full py-3 rounded-xl bg-charcoal text-white text-xs font-extrabold">
+                            Klaim Voucher
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flash Sale -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-1 text-coral font-extrabold text-lg">
+                                <i data-lucide="zap" class="w-5 h-5 fill-coral"></i>
+                                <span>FLASH SALE</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-xs font-extrabold text-white">
+                                <span id="timer-h-desktop" class="bg-charcoal px-2 py-1 rounded-md tabular-nums">02</span>
+                                <span class="text-charcoal">:</span>
+                                <span id="timer-m-desktop" class="bg-charcoal px-2 py-1 rounded-md tabular-nums">45</span>
+                                <span class="text-charcoal">:</span>
+                                <span id="timer-s-desktop" class="bg-coral px-2 py-1 rounded-md tabular-nums">18</span>
+                            </div>
+                        </div>
+                        <button onclick="selectSort('termurah'); scrollToProducts();" class="text-sm font-bold text-terracotta flex items-center gap-1">
+                            Lihat semua <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="flash-sale-track-desktop" class="grid grid-cols-4 gap-4"></div>
+                </div>
+
+                <!-- Categories -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold">Kategori Pilihan</h3>
+                        <span id="product-count-desktop" class="text-sm text-neutral-500">8 produk</span>
+                    </div>
+                    <div id="category-icons-desktop" class="flex gap-3 flex-wrap"></div>
+                </div>
+
+                <!-- Products -->
+                <div id="products-anchor-desktop">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold">Rekomendasi Untukmu</h3>
+                        <div id="sort-chips-desktop" class="flex gap-2"></div>
+                    </div>
+                    <div id="product-grid-desktop" class="grid grid-cols-4 gap-5"></div>
+                    <div id="home-empty-desktop" class="hidden py-16 text-center bg-white rounded-3xl border border-black/5">
+                        <p class="text-base font-bold">Produk tidak ditemukan</p>
+                        <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-charcoal text-white text-sm font-bold">Reset Filter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESKTOP WISHLIST -->
+            <div id="desktop-tab-wishlist" class="desktop-tab-screen hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold">Favorit Saya</h2>
+                        <p class="text-sm text-neutral-500 mt-1">Koleksi impian yang kamu simpan</p>
+                    </div>
+                    <span id="wishlist-count-pill-desktop" class="text-sm font-extrabold px-4 py-1.5 rounded-full bg-terracotta-soft text-terracotta">0 item</span>
+                </div>
+                <div id="wishlist-grid-desktop" class="grid grid-cols-4 gap-5"></div>
+                <div id="wishlist-empty-desktop" class="hidden py-20 text-center bg-white rounded-3xl border border-black/5">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-terracotta-soft flex items-center justify-center text-terracotta mb-4">
+                        <i data-lucide="heart" class="w-10 h-10"></i>
+                    </div>
+                    <p class="text-lg font-extrabold">Belum ada produk favorit</p>
+                    <p class="text-sm text-neutral-500 mt-2">Ketuk ikon hati untuk menyimpan produk.</p>
+                    <button onclick="switchTab('home')" class="mt-6 px-6 py-3 rounded-2xl bg-charcoal text-white text-sm font-bold">Jelajahi Koleksi</button>
+                </div>
+            </div>
+
+            <!-- DESKTOP CART -->
+            <div id="desktop-tab-cart" class="desktop-tab-screen hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-3xl font-extrabold">Keranjang</h2>
+                        <p class="text-sm text-neutral-500 mt-1">Pilih item untuk checkout</p>
+                    </div>
+                    <button id="clear-cart-btn-desktop" onclick="clearCart()" class="hidden text-sm font-bold text-coral">Hapus Semua</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="col-span-2 space-y-4">
+                        <div id="cart-select-all-row-desktop" class="hidden bg-white rounded-2xl px-4 py-3 border border-black/5 flex items-center justify-between">
+                            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                <input id="select-all-checkbox-desktop" type="checkbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 accent-terracotta cursor-pointer">
+                                <span class="text-sm font-bold">Pilih Semua (<span id="selected-count-desktop">0</span>)</span>
+                            </label>
+                            <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                                <i data-lucide="truck" class="w-4 h-4"></i> Gratis Ongkir ≥ 350rb
+                            </span>
+                        </div>
+
+                        <div id="cart-items-desktop" class="space-y-3"></div>
+
+                        <div id="cart-empty-desktop" class="hidden py-20 text-center bg-white rounded-3xl border border-black/5">
+                            <div class="w-20 h-20 mx-auto rounded-3xl bg-surface flex items-center justify-center text-neutral-400 mb-4">
+                                <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+                            </div>
+                            <p class="text-lg font-extrabold">Keranjang kosong</p>
+                            <p class="text-sm text-neutral-500 mt-2">Yuk mulai belanja!</p>
+                            <button onclick="switchTab('home')" class="mt-6 px-6 py-3 rounded-2xl bg-charcoal text-white text-sm font-bold">Mulai Belanja</button>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 space-y-4">
+                        <div id="promo-card-desktop" class="hidden bg-white rounded-3xl p-5 border border-black/5 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-extrabold flex items-center gap-1.5">
+                                    <i data-lucide="ticket-percent" class="w-4 h-4 text-terracotta"></i> Kode Voucher
+                                </span>
+                                <button onclick="fillPromoHint()" class="text-[11px] font-bold text-terracotta bg-terracotta-soft px-2 py-0.5 rounded-full">Pakai KALA20</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <input id="promo-input-desktop" type="text" placeholder="Masukkan kode"
+                                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-terracotta/30">
+                                <button onclick="applyPromoCode()" class="px-4 py-2.5 rounded-xl bg-charcoal text-white text-sm font-bold">Pakai</button>
+                            </div>
+                            <p id="promo-feedback-desktop" class="hidden text-xs font-semibold"></p>
+                        </div>
+
+                        <div id="cart-summary-desktop" class="hidden bg-white rounded-3xl p-5 border border-black/5 shadow-sm space-y-4">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Ringkasan Pembayaran</h3>
+                            <div class="space-y-2.5 text-sm">
+                                <div class="flex justify-between text-neutral-600">
+                                    <span>Subtotal (<span id="summary-qty-desktop">0</span> barang)</span>
+                                    <span id="cart-subtotal-desktop" class="font-bold text-charcoal">Rp 0</span>
+                                </div>
+                                <div id="discount-row-desktop" class="hidden flex justify-between text-emerald-600">
+                                    <span>Diskon (<span id="applied-code-label-desktop"></span>)</span>
+                                    <span id="cart-discount-desktop" class="font-bold">-Rp 0</span>
+                                </div>
+                                <div class="flex justify-between text-neutral-600">
+                                    <span>Ongkir (Depok)</span>
+                                    <span id="cart-shipping-desktop" class="font-bold text-charcoal">Rp 15.000</span>
+                                </div>
+                                <div class="border-t border-dashed border-neutral-200 pt-3 flex justify-between items-center">
+                                    <span class="font-extrabold">Total</span>
+                                    <span id="cart-total-desktop" class="text-2xl font-extrabold text-terracotta">Rp 0</span>
+                                </div>
+                            </div>
+                            <button id="checkout-btn-desktop" onclick="openCheckoutModal()" class="w-full py-4 rounded-2xl bg-charcoal text-white text-sm font-extrabold disabled:opacity-40">
+                                Checkout Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESKTOP PROFILE -->
+            <div id="desktop-tab-profile" class="desktop-tab-screen hidden">
+                <h2 class="text-3xl font-extrabold mb-6">Profil Saya</h2>
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="col-span-1">
+                        <div class="relative overflow-hidden bg-charcoal text-white rounded-3xl p-6 shadow-md">
+                            <div class="absolute -right-6 -top-8 w-40 h-40 rounded-full bg-terracotta/30 blur-2xl"></div>
+                            <div class="relative">
+                                <div class="w-20 h-20 rounded-2xl bg-white text-charcoal flex items-center justify-center text-2xl font-extrabold mb-4">DP</div>
+                                <h2 class="text-xl font-extrabold">Dika Pratama</h2>
+                                <p class="text-sm text-neutral-300">dika.pratama@email.com</p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/15">
+                                    <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                                    <span>Member Silver • 1.240 Poin</span>
+                                </div>
+                                <button onclick="showToast('Edit profil')" class="mt-4 w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold transition">
+                                    Edit Profil
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 space-y-6">
+                        <div class="bg-white rounded-3xl p-6 border border-black/5 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-extrabold">Pesanan Saya</h3>
+                                <button onclick="showToast('Riwayat pesanan')" class="text-sm font-bold text-terracotta flex items-center">Riwayat <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="grid grid-cols-4 gap-3">
+                                <button onclick="showToast('1 menunggu pembayaran')" class="relative flex flex-col items-center gap-2 p-4 rounded-2xl hover:bg-surface transition">
+                                    <span class="absolute top-2 right-3 min-w-[20px] h-5 px-1 rounded-full bg-coral text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+                                    <div class="w-12 h-12 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-semibold text-neutral-600">Belum Bayar</span>
+                                </button>
+                                <button onclick="showToast('2 dikemas')" class="relative flex flex-col items-center gap-2 p-4 rounded-2xl hover:bg-surface transition">
+                                    <span class="absolute top-2 right-3 min-w-[20px] h-5 px-1 rounded-full bg-terracotta text-white text-[10px] font-extrabold flex items-center justify-center">2</span>
+                                    <div class="w-12 h-12 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="package" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-semibold text-neutral-600">Dikemas</span>
+                                </button>
+                                <button onclick="showToast('1 dikirim')" class="relative flex flex-col items-center gap-2 p-4 rounded-2xl hover:bg-surface transition">
+                                    <span class="absolute top-2 right-3 min-w-[20px] h-5 px-1 rounded-full bg-charcoal text-white text-[10px] font-extrabold flex items-center justify-center">1</span>
+                                    <div class="w-12 h-12 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="truck" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-semibold text-neutral-600">Dikirim</span>
+                                </button>
+                                <button onclick="showToast('3 diberi ulasan')" class="relative flex flex-col items-center gap-2 p-4 rounded-2xl hover:bg-surface transition">
+                                    <span class="absolute top-2 right-3 min-w-[20px] h-5 px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center">3</span>
+                                    <div class="w-12 h-12 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="star" class="w-5 h-5"></i></div>
+                                    <span class="text-xs font-semibold text-neutral-600">Beri Nilai</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl overflow-hidden border border-black/5 shadow-sm divide-y divide-neutral-100">
+                            <button onclick="showToast('Alamat: Sukatani, Depok')" class="w-full px-6 py-4 flex items-center justify-between hover:bg-surface text-left">
+                                <div class="flex items-center gap-4">
+                                    <span class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5"></i></span>
+                                    <div>
+                                        <p class="text-sm font-bold">Alamat Pengiriman</p>
+                                        <p class="text-xs text-neutral-400">Sukatani, Tapos, Depok</p>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-neutral-400"></i>
+                            </button>
+                            <button onclick="showToast('QRIS, GoPay, BCA VA')" class="w-full px-6 py-4 flex items-center justify-between hover:bg-surface text-left">
+                                <div class="flex items-center gap-4">
+                                    <span class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="credit-card" class="w-5 h-5"></i></span>
+                                    <span class="text-sm font-bold">Metode Pembayaran</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-neutral-400"></i>
+                            </button>
+                            <button onclick="switchTab('cart'); setTimeout(fillPromoHint, 200);" class="w-full px-6 py-4 flex items-center justify-between hover:bg-surface text-left">
+                                <div class="flex items-center gap-4">
+                                    <span class="w-10 h-10 rounded-xl bg-terracotta-soft flex items-center justify-center text-terracotta"><i data-lucide="ticket-percent" class="w-5 h-5"></i></span>
+                                    <span class="text-sm font-bold">Voucher Saya</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-terracotta-soft text-terracotta">KALA20</span>
+                                    <i data-lucide="chevron-right" class="w-5 h-5 text-neutral-400"></i>
+                                </div>
+                            </button>
+                            <button onclick="showToast('CS 24 jam')" class="w-full px-6 py-4 flex items-center justify-between hover:bg-surface text-left">
+                                <div class="flex items-center gap-4">
+                                    <span class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center"><i data-lucide="help-circle" class="w-5 h-5"></i></span>
+                                    <span class="text-sm font-bold">Pusat Bantuan</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-neutral-400"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="showToast('Keluar dari sesi demo')" class="w-full py-3 rounded-2xl bg-white border border-black/5 text-sm font-extrabold text-coral hover:bg-red-50 transition">
+                            Keluar Akun
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================
+         SHARED MODALS (work di semua ukuran)
+         ================================================== -->
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center">
+        <div onclick="closeProductModal()" class="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in"></div>
+        <div class="relative w-full sm:max-w-4xl max-h-[92vh] sm:max-h-[85vh] bg-white sm:rounded-[32px] rounded-t-[32px] overflow-hidden flex flex-col sm:flex-row animate-sheet-up shadow-2xl">
+            <!-- Drag handle mobile -->
+            <div class="sm:hidden pt-2.5 pb-1.5 flex justify-center shrink-0 bg-white z-10">
+                <div class="w-10 h-1 rounded-full bg-neutral-300"></div>
+            </div>
+            <div id="product-modal-body" class="overflow-y-auto no-scrollbar pb-24 sm:pb-4 sm:w-3/5"></div>
+            <div id="product-modal-side" class="hidden sm:flex sm:w-2/5 flex-col bg-surface border-l border-black/5"></div>
+            <div id="product-modal-footer" class="sm:hidden absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-black/5 px-4 py-3 flex items-center gap-2.5"></div>
+        </div>
+    </div>
+
+    <!-- Checkout Confirmation -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-5">
+        <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/55 backdrop-blur-[3px] animate-fade-in"></div>
+        <div class="relative w-full max-w-[380px] bg-white rounded-[32px] p-7 text-center shadow-2xl animate-receipt-pop">
+            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3.5 ring-8 ring-emerald-50">
+                <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
+            </div>
+            <h3 class="text-lg font-extrabold">Pesanan Berhasil!</h3>
+            <p class="text-xs text-neutral-500 mt-1.5">Terima kasih telah berbelanja di <strong class="text-charcoal">Kala.id</strong>.</p>
+            <div id="checkout-order-info" class="mt-4 bg-surface rounded-2xl p-3.5 text-xs space-y-1.5 border border-dashed border-neutral-300"></div>
+            <button onclick="finishCheckout()" class="mt-5 w-full py-3.5 rounded-2xl bg-charcoal text-white text-sm font-extrabold">Selesai &amp; Kembali</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-[80] max-w-[88%] px-4 py-2.5 rounded-2xl bg-charcoal/95 backdrop-blur text-white text-xs font-bold shadow-xl whitespace-nowrap flex items-center gap-2 animate-toast">
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- Scripts -->
+<script src="js/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/api.js"></script>
+<script src="js/carousel.js"></script>
+<script src="js/products.js"></script>
+<script src="js/wishlist.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

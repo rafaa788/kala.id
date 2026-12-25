@@ -1,0 +1,79 @@
+/* ============================================
+   KALA.ID — RESPONSIVE RULES
+   ============================================ */
+
+/* Desktop: show desktop shell, hide mobile shell */
+@media (min-width: 1024px) {
+    .desktop-shell {
+        display: block;
+    }
+    .mobile-shell {
+        display: none;
+    }
+    .app-body {
+        background: #F6F5F2;
+    }
+}
+
+/* Mobile & tablet: hide desktop shell */
+@media (max-width: 1023px) {
+    .desktop-shell,
+    .desktop-topnav {
+        display: none !important;
+    }
+}
+
+/* Landscape phone: optimasi padding */
+@media (max-height: 500px) and (orientation: landscape) {
+    .mobile-shell {
+        max-width: 100%;
+    }
+}
+
+/* Prevent horizontal scroll */
+body {
+    overflow-x: hidden;
+}
+
+/* Touch device: bigger tap targets */
+@media (hover: none) {
+    button {
+        min-height: 36px;
+    }
+}
+
+/* Desktop: nice scrollbar */
+@media (min-width: 1024px) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: rgba(20, 20, 20, 0.15);
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(20, 20, 20, 0.25);
+    }
+}
+
+/* Modal responsive: bottom sheet di mobile, center dialog di desktop */
+@media (min-width: 640px) {
+    #product-modal .animate-sheet-up {
+        animation: modalCenter 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+}
+
+@keyframes modalCenter {
+    from {
+        transform: translateY(20px) scale(0.96);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}

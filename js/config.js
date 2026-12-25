@@ -1,0 +1,11 @@
+const CONFIG = {
+    CURRENCY: 'Rp',
+    FREE_SHIPPING_THRESHOLD: 350000,
+    DEFAULT_SHIPPING_COST: 15000,
+    FLASH_SALE_DURATION_SECONDS: (2 * 3600) + (45 * 60) + 18,
+    CAROUSEL_INTERVAL_MS: 4500,
+    TOAST_DURATION_MS: 2400,
+    PROMOS: {
+        KALA20: { type: 'percentage', value: 20, label: 'KALA20' }
+    }
+};

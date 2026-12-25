@@ -1,0 +1,46 @@
+/* ============================================
+   KALA.ID — ANIMATIONS
+   ============================================ */
+
+@keyframes sheetUp {
+    from { transform: translateY(100%); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.animate-sheet-up {
+    animation: sheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heartPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.38); }
+    75% { transform: scale(0.92); }
+    100% { transform: scale(1); }
+}
+.animate-heart-pop {
+    animation: heartPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.animate-fade-in {
+    animation: fadeIn 0.22s ease-out forwards;
+}
+
+@keyframes toastIn {
+    from { transform: translate(-50%, 18px) scale(0.96); opacity: 0; }
+    to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+.animate-toast {
+    animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes receiptPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.animate-receipt-pop {
+    animation: receiptPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
