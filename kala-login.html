@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f5f2" />
+  <title>Login — Kala.id Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="visual" aria-label="Selamat datang di Kala.id">
+      <div class="brand">Kala<span class="dot">.id</span><span class="studio">STUDIO</span></div>
+
+      <div class="hero-copy">
+        <span class="eyebrow">Your style, your story</span>
+        <h1>Selamat Datang di<br><span>Kala.id</span></h1>
+        <p>Temukan produk favoritmu dengan pengalaman belanja yang lebih mudah, nyaman, dan stylish.</p>
+        <div class="benefits">
+          <div class="benefit"><b>◇</b> Produk Berkualitas</div>
+          <div class="benefit"><b>✓</b> Transaksi Aman</div>
+          <div class="benefit"><b>↗</b> Pengiriman Cepat</div>
+        </div>
+      </div>
+
+      <div class="visual-foot">#Kala.id <i></i> Fashion <i></i> Lifestyle <i></i> More</div>
+    </section>
+
+    <section class="form-side">
+      <div class="form-wrap">
+        <div class="bag-icon" aria-hidden="true">♧</div>
+        <h2>Login ke Kala<span>.id</span></h2>
+        <p class="sub">Masuk untuk melanjutkan belanja kamu</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="identity">Email atau Username</label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">✉</span>
+              <input id="identity" name="identity" type="text" placeholder="Masukkan email atau username" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <span class="field-icon" aria-hidden="true">▣</span>
+              <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+              <button class="toggle-password" type="button" id="togglePassword" aria-label="Tampilkan password">◉</button>
+            </div>
+          </div>
+
+          <div class="options">
+            <label class="remember"><input type="checkbox" name="remember"> Ingat saya</label>
+            <a href="#" id="forgotLink">Lupa Password?</a>
+          </div>
+
+          <button class="login-btn" type="submit">Login <span aria-hidden="true">→</span></button>
+          <div class="notice" id="notice" role="status"></div>
+        </form>
+
+        <div class="divider">atau</div>
+        <button class="google-btn" type="button" id="googleLogin"><span class="google-g">G</span> Lanjut dengan Google</button>
+        <p class="register">Belum punya akun? <a href="#" id="registerLink">Daftar Sekarang&nbsp; ›</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
