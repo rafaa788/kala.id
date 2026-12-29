@@ -37,10 +37,10 @@
 
         <form id="loginForm" novalidate>
           <div class="field">
-            <label for="identity">Email atau Username</label>
+            <label for="identity">Email</label>
             <div class="input-wrap">
               <span class="field-icon" aria-hidden="true">✉</span>
-              <input id="identity" name="identity" type="text" placeholder="Masukkan email atau username" autocomplete="username" required>
+              <input id="identity" name="identity" type="email" placeholder="Masukkan email" autocomplete="username" required>
             </div>
           </div>
 
@@ -54,7 +54,7 @@
           </div>
 
           <div class="options">
-            <label class="remember"><input type="checkbox" name="remember"> Ingat saya</label>
+            <span></span>
             <a href="#" id="forgotLink">Lupa Password?</a>
           </div>
 
@@ -71,6 +71,7 @@
     </section>
   </main>
 
+  <script src="js/supabase.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

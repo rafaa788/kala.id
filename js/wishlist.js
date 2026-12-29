@@ -62,6 +62,7 @@ function toggleWishlist(productId, btnEl) {
         void btnEl.offsetWidth;
         btnEl.classList.add('animate-heart-pop');
     }
+    saveUserData();
     renderProducts();
     if (state.activeTab === 'wishlist') renderWishlist();
 }

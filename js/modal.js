@@ -102,6 +102,8 @@ function renderProductModal() {
                 <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0"></i>
                 <span><strong class="text-charcoal">Kirim hari ini dari Depok</strong> • Garansi 7 hari retur.</span>
             </div>
+
+            <div id="product-reviews"></div>
         </div>
     `;
 
@@ -146,6 +148,7 @@ function renderProductModal() {
     }
 
     refreshIcons();
+    loadReviews(p.id);
 }
 
 function addSelectedToCart(goToCart) {

@@ -1,381 +1,118 @@
 /* =========================================================
-   Kala.id — Auth Module (Login, Register, Google, Session)
-   Simulasi akun menggunakan localStorage.
-   Untuk produksi, ganti bagian BACKEND ADAPTER dengan Supabase.
+   Kala.id — Login, Daftar, Google, Reset Password (Supabase Auth)
    ========================================================= */
 
-const AUTH_USERS_KEY = "kala_users";
-const AUTH_SESSION_KEY = "kala_session";
+const HOME_URL = new URL("index.html", location.href).href;
+const LOGIN_URL = new URL("kala-login.html", location.href).href;
 
-/* ---------- Storage ---------- */
-
-function getUsers() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_USERS_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveUsers(users) {
-  localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
-}
-
-function getSession() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY));
-  } catch {
-    return null;
-  }
-}
-
-function saveSession(user) {
-  const session = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    provider: user.provider || "local",
-    loginAt: new Date().toISOString(),
-  };
-  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
-  return session;
-}
-
-function clearSession() {
-  localStorage.removeItem(AUTH_SESSION_KEY);
-}
-
-/* ---------- Password hash (demo) ---------- */
-
-async function hashPassword(password) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(password + "::kala.id::salt");
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-/* ---------- Notice ---------- */
-
-function showNotice(el, message, type = "error") {
+function showNotice(message, type = "error") {
+  const el = document.getElementById("notice");
   if (!el) return;
   el.textContent = message;
-  el.classList.remove("success");
-  if (type === "success") el.classList.add("success");
+  el.classList.toggle("success", type === "success");
   el.classList.add("show");
 }
 
-function hideNotice(el) {
-  if (!el) return;
-  el.classList.remove("show", "success");
-  el.textContent = "";
+function translateError(error) {
+  const msg = error?.message || "Terjadi kesalahan.";
+  if (/invalid login credentials/i.test(msg)) return "Email atau password salah.";
+  if (/email not confirmed/i.test(msg)) return "Email belum dikonfirmasi. Cek kotak masuk / spam.";
+  if (/already registered/i.test(msg)) return "Email sudah terdaftar. Silakan login.";
+  if (/rate limit/i.test(msg)) return "Terlalu banyak percobaan. Coba lagi nanti.";
+  return msg;
 }
-
-/* ---------- Toggle password ---------- */
 
 function bindPasswordToggle(buttonId, inputId) {
   const btn = document.getElementById(buttonId);
   const input = document.getElementById(inputId);
-  if (!btn || !input) return;
-
-  btn.addEventListener("click", () => {
+  btn?.addEventListener("click", () => {
     const hidden = input.type === "password";
     input.type = hidden ? "text" : "password";
-    btn.setAttribute(
-      "aria-label",
-      hidden ? "Sembunyikan password" : "Tampilkan password"
-    );
     btn.textContent = hidden ? "◎" : "◉";
   });
 }
 
-/* ---------- Validasi ---------- */
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+async function loginWithGoogle() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } });
+    const settings = await res.json();
+    if (!settings.external?.google) {
+      showNotice("Login Google belum diaktifkan. Gunakan email dulu.");
+      return;
+    }
+    const sb = await initSupabase();
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: HOME_URL } });
+    if (error) showNotice(translateError(error));
+  } catch {
+    showNotice("Tidak bisa terhubung. Cek koneksi internet.");
+  }
 }
 
-/* =========================================================
-   LOGIN PAGE
-   ========================================================= */
-
-function initLoginPage() {
-  const form = document.getElementById("loginForm");
-  if (!form) return;
-
-  const identityInput = document.getElementById("identity");
-  const passwordInput = document.getElementById("password");
-  const rememberInput = form.querySelector('input[name="remember"]');
-  const notice = document.getElementById("notice");
+async function initAuthPage() {
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  if (!loginForm && !registerForm) return;
 
   bindPasswordToggle("togglePassword", "password");
-
-  const existing = getSession();
-  if (existing) {
-    showNotice(
-      notice,
-      `Kamu sudah masuk sebagai ${existing.name || existing.email}. Mengalihkan ke beranda...`,
-      "success"
-    );
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 1200);
-    return;
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    hideNotice(notice);
-
-    const identity = identityInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-
-    if (!identity || !password) {
-      showNotice(notice, "Email/username dan password wajib diisi.");
-      return;
-    }
-
-    const users = getUsers();
-    const user = users.find(
-      (u) =>
-        u.email.toLowerCase() === identity ||
-        (u.username && u.username.toLowerCase() === identity)
-    );
-
-    if (!user) {
-      showNotice(notice, "Akun tidak ditemukan. Silakan daftar terlebih dahulu.");
-      return;
-    }
-
-    const hashed = await hashPassword(password);
-    if (user.passwordHash !== hashed) {
-      showNotice(notice, "Password salah. Coba lagi.");
-      return;
-    }
-
-    saveSession(user);
-    if (rememberInput) {
-      localStorage.setItem("kala_remember", rememberInput.checked ? "1" : "0");
-    }
-
-    showNotice(
-      notice,
-      `Selamat datang kembali, ${user.name || user.email}! Mengalihkan...`,
-      "success"
-    );
-
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 1000);
-  });
-
-  document.getElementById("forgotLink")?.addEventListener("click", (event) => {
-    event.preventDefault();
-    showNotice(
-      notice,
-      "Fitur reset password belum tersedia di mode demo. Hubungi admin Kala.id."
-    );
-  });
-
-  document.getElementById("googleLogin")?.addEventListener("click", () => {
-    startGoogleAuth("login");
-  });
-}
-
-/* =========================================================
-   REGISTER PAGE
-   ========================================================= */
-
-function initRegisterPage() {
-  const form = document.getElementById("registerForm");
-  if (!form) return;
-
-  const nameInput = document.getElementById("fullName");
-  const emailInput = document.getElementById("regEmail");
-  const passwordInput = document.getElementById("regPassword");
-  const confirmInput = document.getElementById("regConfirm");
-  const notice = document.getElementById("notice");
-
   bindPasswordToggle("toggleRegPassword", "regPassword");
+  document.getElementById("googleLogin")?.addEventListener("click", loginWithGoogle);
+  document.getElementById("googleRegister")?.addEventListener("click", loginWithGoogle);
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    hideNotice(notice);
+  const value = (id) => document.getElementById(id).value;
+  const recovering = location.hash.includes("type=recovery");
 
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value;
-    const confirm = confirmInput.value;
-
-    if (!name || !email || !password || !confirm) {
-      showNotice(notice, "Semua kolom wajib diisi.");
-      return;
-    }
-
-    if (!isValidEmail(email)) {
-      showNotice(notice, "Format email tidak valid.");
-      return;
-    }
-
-    if (password.length < 6) {
-      showNotice(notice, "Password minimal 6 karakter.");
-      return;
-    }
-
-    if (password !== confirm) {
-      showNotice(notice, "Konfirmasi password tidak sama.");
-      return;
-    }
-
-    const users = getUsers();
-    if (users.some((u) => u.email.toLowerCase() === email)) {
-      showNotice(notice, "Email sudah terdaftar. Silakan login.");
-      return;
-    }
-
-    const passwordHash = await hashPassword(password);
-    const newUser = {
-      id: "usr_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name,
-      email,
-      username: email.split("@")[0],
-      passwordHash,
-      provider: "local",
-      createdAt: new Date().toISOString(),
-    };
-
-    users.push(newUser);
-    saveUsers(users);
-    saveSession(newUser);
-
-    showNotice(
-      notice,
-      `Akun berhasil dibuat. Selamat datang, ${name}! Mengalihkan...`,
-      "success"
-    );
-
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 1200);
+  // Pasang handler form lebih dulu supaya halaman tidak reload saat tombol ditekan cepat
+  loginForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = value("identity").trim();
+    const password = value("password");
+    if (!email || !password) return showNotice("Email dan password wajib diisi.");
+    const sb = await initSupabase();
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return showNotice(translateError(error));
+    location.href = HOME_URL;
   });
 
-  document.getElementById("googleRegister")?.addEventListener("click", () => {
-    startGoogleAuth("register");
+  document.getElementById("forgotLink")?.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = value("identity").trim();
+    if (!email) return showNotice("Isi email kamu dulu, lalu klik Lupa Password.");
+    const sb = await initSupabase();
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: LOGIN_URL });
+    showNotice(error ? translateError(error) : "Link reset password sudah dikirim ke email.", error ? "error" : "success");
   });
-}
 
-/* =========================================================
-   GOOGLE AUTH (demo)
-   ========================================================= */
+  registerForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = value("fullName").trim();
+    const email = value("regEmail").trim();
+    const password = value("regPassword");
+    if (!name || !email || !password) return showNotice("Semua kolom wajib diisi.");
+    if (password.length < 6) return showNotice("Password minimal 6 karakter.");
+    if (password !== value("regConfirm")) return showNotice("Konfirmasi password tidak sama.");
+    const sb = await initSupabase();
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: { data: { full_name: name }, emailRedirectTo: HOME_URL },
+    });
+    if (error) return showNotice(translateError(error));
+    if (data.session) location.href = HOME_URL;
+    else showNotice("Cek email kamu untuk konfirmasi, lalu login.", "success");
+  });
 
-function startGoogleAuth(mode) {
-  const notice = document.getElementById("notice");
+  const sb = await initSupabase();
+  const { data: { session } } = await sb.auth.getSession();
 
-  const demoEmail = "google.user@kala.id";
-  const demoName = "Google User";
-
-  const users = getUsers();
-  let user = users.find((u) => u.email === demoEmail);
-
-  if (!user) {
-    user = {
-      id: "ggl_" + Date.now().toString(36),
-      name: demoName,
-      email: demoEmail,
-      username: "googleuser",
-      passwordHash: null,
-      provider: "google",
-      createdAt: new Date().toISOString(),
-    };
-    users.push(user);
-    saveUsers(users);
-  }
-
-  saveSession(user);
-
-  showNotice(
-    notice,
-    mode === "register"
-      ? "Akun Google berhasil terhubung (mode demo). Mengalihkan..."
-      : "Login Google berhasil (mode demo). Mengalihkan...",
-    "success"
-  );
-
-  setTimeout(() => {
-    window.location.href = "index.html";
-  }, 1200);
-}
-
-/* =========================================================
-   INDEX PAGE INTEGRATION
-   ========================================================= */
-
-function initIndexAuth() {
-  const session = getSession();
-  const isIndexPage = !!document.getElementById("tab-home") || !!document.getElementById("desktop-tab-home");
-
-  if (isIndexPage && !session) {
-    window.location.href = "kala-login.html";
+  if (recovering && session) {
+    const password = prompt("Masukkan password baru (minimal 6 karakter):");
+    if (password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) return showNotice(translateError(error));
+      location.href = HOME_URL;
+    }
     return;
   }
-
-  if (!session) return;
-
-  const displayName = session.name || session.email;
-  const initials = displayName
-    .split(" ")
-    .map((s) => s[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
-  /* Mobile profile */
-  const mobileProfile = document.querySelector("#tab-profile .bg-charcoal");
-  if (mobileProfile) {
-    const nameEl = mobileProfile.querySelector("h2");
-    const emailEl = mobileProfile.querySelector("p");
-    const avatarEl = mobileProfile.querySelector(".w-14.h-14");
-    if (nameEl) nameEl.textContent = displayName;
-    if (emailEl) emailEl.textContent = session.email;
-    if (avatarEl) avatarEl.textContent = initials;
-  }
-
-  /* Desktop profile */
-  const desktopProfile = document.querySelector("#desktop-tab-profile .bg-charcoal");
-  if (desktopProfile) {
-    const nameEl = desktopProfile.querySelector("h2");
-    const emailEl = desktopProfile.querySelector("p");
-    const avatarEl = desktopProfile.querySelector(".w-20.h-20");
-    if (nameEl) nameEl.textContent = displayName;
-    if (emailEl) emailEl.textContent = session.email;
-    if (avatarEl) avatarEl.textContent = initials;
-  }
-
-  /* Logout buttons */
-  document.querySelectorAll("button").forEach((btn) => {
-    if (btn.textContent.trim() === "Keluar Akun") {
-      btn.addEventListener("click", () => {
-        clearSession();
-        window.location.href = "kala-login.html";
-      });
-    }
-  });
+  if (session) location.href = HOME_URL;
 }
 
-/* =========================================================
-   INIT
-   ========================================================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-  initLoginPage();
-  initRegisterPage();
-  initIndexAuth();
-});
-
-window.KalaAuth = {
-  getSession,
-  clearSession,
-  getUsers,
-  saveSession,
-};
+document.addEventListener("DOMContentLoaded", initAuthPage);

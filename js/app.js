@@ -6,53 +6,45 @@ window.onload = async function () {
             `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
 
+    // Wajib login
+    try {
+        sb = await initSupabase();
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) {
+            location.href = 'kala-login.html';
+            return;
+        }
+        currentUser = session.user;
+    } catch (err) {
+        console.error(err);
+        showToast('Tidak bisa terhubung ke server');
+    }
+
     // Search bindings
     const searchInput = document.getElementById('search-input');
     const clearBtn = document.getElementById('clear-search');
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            state.searchQuery = e.target.value;
-            clearBtn?.classList.toggle('hidden', !state.searchQuery);
-            renderProducts();
-        });
-    }
+    searchInput?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn?.classList.toggle('hidden', !state.searchQuery);
+        renderProducts();
+    });
+    document.getElementById('desktop-search')?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderProducts();
+    });
 
-    const desktopSearch = document.getElementById('desktop-search');
-    if (desktopSearch) {
-        desktopSearch.addEventListener('input', (e) => {
-            state.searchQuery = e.target.value;
-            renderProducts();
-        });
-    }
-
-    // Coba ambil dari Supabase, fallback ke data lokal jika gagal
-    try {
-        const dbProducts = await fetchProducts({ sortBy: 'populer' });
-        if (dbProducts && dbProducts.length > 0) {
-            window.PRODUCTS = dbProducts;
-            console.log('✅ Produk dimuat dari Supabase:', dbProducts.length);
-        } else {
-            console.warn('⚠️ Supabase kosong, pakai data lokal');
+    if (currentUser) {
+        try {
+            await loadProducts();
+            await Promise.all([loadProfile(), loadUserData(), loadOrders()]);
+            subscribeRealtime();
+        } catch (err) {
+            console.error('Gagal memuat data Supabase:', err);
+            showToast('Gagal memuat data. Sudah jalankan setup.sql?');
         }
-    } catch (err) {
-        console.error('❌ Gagal fetch Supabase, pakai data lokal:', err);
-        showToast('Offline mode — pakai data lokal');
+        renderProfile();
     }
 
-    // Coba ambil wishlist & cart jika sudah login
-    try {
-        const user = await getCurrentUser();
-        if (user) {
-            const wl = await fetchWishlist();
-            state.wishlist = new Set(wl);
-            const cart = await fetchCart();
-            state.cart = cart;
-        }
-    } catch (err) {
-        console.warn('User belum login / gagal load user data:', err);
-    }
-
-    // Initial render
     renderCarousel();
     startCarousel();
     renderFlashSale();

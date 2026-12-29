@@ -1,6 +1,6 @@
 /* ============================================
    KALA.ID — STATIC DATA
-   (Nanti diganti fetch dari Supabase)
+   (Cadangan; data utama dari Supabase)
    ============================================ */
 
 const HERO_SLIDES = [
@@ -47,7 +47,7 @@ const SORT_OPTIONS = [
     { id: 'rating', label: 'Rating Tertinggi' }
 ];
 
-const PRODUCTS = [
+let PRODUCTS = [
     {
         id: 1,
         name: 'Kemeja Linen Relaxed Fit',

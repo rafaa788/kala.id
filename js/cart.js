@@ -1,4 +1,6 @@
 function renderCart() {
+    saveUserData();
+
     const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
 
     // Update badges (mobile + desktop)
@@ -94,7 +96,7 @@ function renderCart() {
         return sum + (p ? p.price * item.qty : 0);
     }, 0);
     const selectedQty = selectedItems.reduce((s, i) => s + i.qty, 0);
-    const discount = state.discountPercent > 0 ? Math.round(subtotal * (state.discountPercent / 100)) : 0;
+    const discount = state.discountPercent > 0 && subtotal >= 100000 ? Math.round(subtotal * (state.discountPercent / 100)) : 0;
     const afterDiscount = subtotal - discount;
     const shipping = selectedItems.length === 0 ? 0 : (afterDiscount >= CONFIG.FREE_SHIPPING_THRESHOLD ? 0 : CONFIG.DEFAULT_SHIPPING_COST);
     const total = afterDiscount + shipping;
@@ -212,28 +214,40 @@ function clearCart() {
     showToast('Keranjang dikosongkan');
 }
 
-function openCheckoutModal() {
+let checkoutBusy = false;
+
+async function openCheckoutModal() {
     const selected = state.cart.filter(i => i.selected);
-    if (selected.length === 0) return;
+    if (selected.length === 0 || checkoutBusy) return;
+    if (!profile.address) {
+        showToast('Isi alamat pengiriman dulu');
+        openAddress();
+        return;
+    }
 
-    const subtotal = selected.reduce((sum, item) => {
-        const p = getProductById(item.productId);
-        return sum + (p ? p.price * item.qty : 0);
-    }, 0);
-    const qty = selected.reduce((s, i) => s + i.qty, 0);
-    const discount = state.discountPercent > 0 ? Math.round(subtotal * (state.discountPercent / 100)) : 0;
-    const afterDisc = subtotal - discount;
-    const shipping = afterDisc >= CONFIG.FREE_SHIPPING_THRESHOLD ? 0 : CONFIG.DEFAULT_SHIPPING_COST;
-    const orderId = 'KALA-' + Math.floor(100000 + Math.random() * 900000);
+    checkoutBusy = true;
+    const { data: order, error } = await sb.rpc('kala_checkout', {
+        p_items: selected, p_voucher: state.promoCode
+    });
+    checkoutBusy = false;
+    if (error) return showToast(error.message);
 
+    state.cart = state.cart.filter(i => !i.selected);
+    state.promoCode = null;
+    state.discountPercent = 0;
+    renderCart();
+
+    const qty = order.items.reduce((s, i) => s + i.qty, 0);
     document.getElementById('checkout-order-info').innerHTML = `
-        <div class="flex justify-between"><span class="text-neutral-500">ID Pesanan</span><span class="font-extrabold text-charcoal">${orderId}</span></div>
+        <div class="flex justify-between"><span class="text-neutral-500">ID Pesanan</span><span class="font-extrabold text-charcoal">KALA-${order.id}</span></div>
         <div class="flex justify-between"><span class="text-neutral-500">Total Item</span><span class="font-bold text-charcoal">${qty} barang</span></div>
-        ${discount > 0 ? `<div class="flex justify-between text-emerald-600"><span>Diskon (${state.promoCode})</span><span class="font-bold">-${formatRupiah(discount)}</span></div>` : ''}
-        <div class="flex justify-between border-t border-neutral-200 pt-1.5"><span class="font-bold text-charcoal">Total Dibayar</span><span class="font-extrabold text-terracotta">${formatRupiah(afterDisc + shipping)}</span></div>
+        ${order.discount > 0 ? `<div class="flex justify-between text-emerald-600"><span>Diskon</span><span class="font-bold">-${formatRupiah(order.discount)}</span></div>` : ''}
+        <div class="flex justify-between border-t border-neutral-200 pt-1.5"><span class="font-bold text-charcoal">Total</span><span class="font-extrabold text-terracotta">${formatRupiah(order.total)}</span></div>
     `;
     document.getElementById('checkout-modal').classList.remove('hidden');
     refreshIcons();
+    await loadOrders();
+    renderProfile();
 }
 
 function closeCheckoutModal() {
@@ -241,11 +255,7 @@ function closeCheckoutModal() {
 }
 
 function finishCheckout() {
-    state.cart = state.cart.filter(i => !i.selected);
-    state.promoCode = null;
-    state.discountPercent = 0;
-    renderCart();
     closeCheckoutModal();
-    switchTab('home');
-    showToast('Terima kasih! Pesanan sedang dikemas');
+    switchTab('profile');
+    openOrders('belum_bayar');
 }
