@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Admin Studio — Kala.id</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Kala.id Studio">
+        <span class="brand-mark">k.</span>
+        <span><b>Kala.id</b><small>STUDIO</small></span>
+      </a>
+      <div class="store-switcher">
+        <div class="store-avatar" id="storeAvatar">K</div>
+        <div class="store-switch-text"><b id="sideStoreName">Kala Store</b><small>Marketplace kamu</small></div>
+        <span class="chevron">•••</span>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-page="overview"><span class="nav-number">01</span> Ringkasan</button>
+        <button class="nav-item" data-page="store"><span class="nav-number">02</span> Toko Saya</button>
+        <button class="nav-item" data-page="products"><span class="nav-number">03</span> Produk <em id="navProductCount">0</em></button>
+        <button class="nav-item" data-page="orders"><span class="nav-number">04</span> Pesanan <em class="nav-alert" id="navOrderCount">0</em></button>
+        <button class="nav-item" data-page="customers"><span class="nav-number">05</span> Pelanggan</button>
+        <button class="nav-item" data-page="finance"><span class="nav-number">06</span> Keuangan</button>
+      </nav>
+      <div class="nav-label second-label">PREFERENSI</div>
+      <nav class="nav-menu">
+        <button class="nav-item" data-page="promotion"><span class="nav-number">07</span> Promosi</button>
+        <button class="nav-item" data-page="settings"><span class="nav-number">08</span> Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-kicker">KALA SUPPORT</div><b>Butuh bantuan?</b><p>Pusat bantuan Kala selalu siap membantu tokomu.</p><a href="mailto:support@kala.id">Hubungi support ↗</a></div>
+        <button class="profile-mini" id="profileButton">
+          <div class="profile-avatar" id="profileInitial">R</div>
+          <span><b id="profileName">Pemilik Toko</b><small>Owner account</small></span><span class="dots">•••</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbPage">Ringkasan</b></div></div>
+        <div class="top-actions"><a class="view-store" href="#" id="viewStoreLink" target="_blank">Lihat toko ↗</a><button class="notification-link" id="notificationButton">NOTIFIKASI <b>0</b></button><div class="top-avatar" id="topInitial">R</div></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-overview">
+          <div class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> TOKO KAMU AKTIF</div><h1>Selamat datang, <span id="welcomeName">Rafa</span>.</h1><p class="muted">Pantau performa toko dan kelola bisnismu dari satu tempat.</p></div><button class="primary-btn" data-goto="products">＋ Tambah produk</button></div>
+          <div class="store-banner">
+            <div class="banner-copy"><span class="banner-kicker">YOUR STYLE, YOUR STORY</span><h2 id="bannerStoreName">Kala Store</h2><p id="bannerStoreDesc">Tempat cerita dan pilihan terbaikmu dimulai.</p><button class="banner-link" data-goto="store">Atur tampilan toko <span>→</span></button></div>
+            <div class="banner-art"><div class="art-circle"></div><div class="art-card card-one">KALA<span>✳</span></div><div class="art-card card-two">YOUR<br>OWN<br>MARKET</div><div class="art-spark">K.</div></div>
+          </div>
+          <div class="section-heading"><div><h2>Performa tokomu</h2><p class="muted">Ringkasan aktivitas bisnis secara keseluruhan.</p></div><span class="period-pill">30 hari terakhir⌄</span></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total penjualan</span><span class="stat-index">01 / REV</span></div><strong id="statRevenue">Rp0</strong><small class="stat-foot"><span class="positive">—</span> Dari seluruh transaksi</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Total pesanan</span><span class="stat-index">02 / ORD</span></div><strong id="statOrders">0</strong><small class="stat-foot">Pesanan tercatat</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Produk aktif</span><span class="stat-index">03 / SKU</span></div><strong id="statProducts">0</strong><small class="stat-foot">Produk di tokomu</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Pelanggan</span><span class="stat-index">04 / CRM</span></div><strong id="statCustomers">0</strong><small class="stat-foot">Pelanggan terdata</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel sales-panel"><div class="panel-head"><div><h3>Ikhtisar penjualan</h3><p class="muted">Performa pendapatan tokomu</p></div><span class="tiny-select">Minggu ini⌄</span></div><div class="chart-summary"><b id="chartRevenue">Rp0</b><span class="muted">Total penjualan</span></div><div class="chart-wrap"><div class="y-labels"><span>1 jt</span><span>750 rb</span><span>500 rb</span><span>250 rb</span><span>0</span></div><div class="chart-area"><div class="grid-lines"><i></i><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 620 190" preserveAspectRatio="none" class="sales-chart"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e98b60" stop-opacity=".25"/><stop offset="1" stop-color="#e98b60" stop-opacity="0"/></linearGradient></defs><path d="M0 145 C45 130 48 112 95 120 S155 145 190 100 S255 105 285 82 S345 112 380 72 S445 90 475 54 S545 76 620 22 L620 190 L0 190Z" fill="url(#areaFill)"/><path d="M0 145 C45 130 48 112 95 120 S155 145 190 100 S255 105 285 82 S345 112 380 72 S445 90 475 54 S545 76 620 22" fill="none" stroke="#df8158" stroke-width="3" stroke-linecap="round"/></svg><div class="x-labels"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div></div></div></article>
+            <article class="panel quick-panel"><div class="panel-head"><div><h3>Akses cepat</h3><p class="muted">Kelola tokomu lebih mudah</p></div></div><button class="quick-action" data-goto="products"><span class="quick-index">01</span><span><b>Tambah produk baru</b><small>Masukkan produk ke katalog</small></span><i>→</i></button><button class="quick-action" data-goto="store"><span class="quick-index">02</span><span><b>Atur informasi toko</b><small>Perbarui profil dan tampilan</small></span><i>→</i></button><button class="quick-action" data-goto="orders"><span class="quick-index">03</span><span><b>Kelola pesanan</b><small>Lihat transaksi pelanggan</small></span><i>→</i></button></article>
+          </div>
+          <article class="panel recent-panel"><div class="panel-head"><div><h3>Pesanan terbaru</h3><p class="muted">Aktivitas transaksi di tokomu</p></div><button class="text-link" data-goto="orders">Lihat semua →</button></div><div id="recentOrders"></div></article>
+        </section>
+
+        <section class="page" id="page-store">
+          <div class="page-heading"><div><span class="eyebrow">TOKO ONLINE</span><h1>Toko saya</h1><p class="muted">Kelola identitas dan tampilan marketplace pribadimu.</p></div><span class="status-chip"><i></i> Toko aktif</span></div>
+          <div class="store-layout"><div class="panel store-form-panel"><h3>Informasi toko</h3><p class="muted">Informasi ini akan tampil di halaman marketplace kamu.</p><form id="storeForm" class="form-grid"><label>Nama toko<input id="inputStoreName" required maxlength="40" placeholder="Contoh: Kala Fashion"></label><label>Username toko<div class="input-prefix"><span>kala.id/store/</span><input id="inputStoreSlug" required pattern="[a-zA-Z0-9-]+" placeholder="nama-toko"></div></label><label class="full">Deskripsi toko<textarea id="inputStoreDesc" rows="3" maxlength="180" placeholder="Ceritakan toko kamu..."></textarea></label><label>Nama pemilik<input id="inputOwner" required placeholder="Nama pemilik"></label><label>Email toko<input id="inputEmail" type="email" placeholder="email@contoh.com"></label><label class="full">Alamat toko<textarea id="inputAddress" rows="2" placeholder="Alamat operasional toko"></textarea></label><div class="full form-actions"><button class="primary-btn" type="submit">Simpan perubahan</button></div></form></div><div class="panel preview-panel"><h3>Pratinjau toko</h3><div class="store-preview"><div class="preview-cover"><span>KALA.ID</span></div><div class="preview-logo" id="previewLogo">K</div><h3 id="previewName">Kala Store</h3><p id="previewDesc">Tempat cerita dan pilihan terbaikmu dimulai.</p><div class="preview-meta"><span>MARKETPLACE</span><span>INDONESIA</span></div><div class="preview-button">Kunjungi toko ↗</div></div><p class="preview-note">Tampilan pratinjau sederhana. Halaman publik toko perlu dihubungkan ke backend.</p></div></div>
+        </section>
+
+        <section class="page" id="page-products">
+          <div class="page-heading"><div><span class="eyebrow">KATALOG</span><h1>Produk saya</h1><p class="muted">Atur katalog, harga, dan ketersediaan produk.</p></div><button class="primary-btn" id="addProductBtn">＋ Tambah produk</button></div>
+          <div class="toolbar"><div class="search-box"><span class="search-label">SEARCH</span><input id="productSearch" placeholder="Cari nama produk..."></div><select id="productFilter"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
+          <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>PRODUK</th><th>KATEGORI</th><th>HARGA</th><th>STOK</th><th>STATUS</th><th></th></tr></thead><tbody id="productsBody"></tbody></table></div><div class="empty-state" id="productEmpty" hidden><span class="empty-index">03</span><b>Belum ada produk</b><p>Mulai isi tokomu dengan produk terbaik.</p><button class="primary-btn" data-action="add-product">Tambah produk</button></div></div>
+        </section>
+
+        <section class="page" id="page-orders">
+          <div class="page-heading"><div><span class="eyebrow">TRANSAKSI</span><h1>Pesanan</h1><p class="muted">Pantau dan perbarui status pesanan pelanggan.</p></div></div>
+          <div class="order-tabs"><button class="order-tab active" data-status="all">Semua</button><button class="order-tab" data-status="Menunggu">Menunggu</button><button class="order-tab" data-status="Diproses">Diproses</button><button class="order-tab" data-status="Dikirim">Dikirim</button><button class="order-tab" data-status="Selesai">Selesai</button><button class="order-tab" data-status="Dibatalkan">Dibatalkan</button></div>
+          <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>ID PESANAN</th><th>PELANGGAN</th><th>TANGGAL</th><th>TOTAL</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody id="ordersBody"></tbody></table></div><div class="empty-state" id="orderEmpty" hidden><span class="empty-index">04</span><b>Belum ada pesanan</b><p>Pesanan pelanggan akan muncul di sini.</p></div></div>
+        </section>
+
+        <section class="page" id="page-customers">
+          <div class="page-heading"><div><span class="eyebrow">KOMUNITAS TOKO</span><h1>Pelanggan</h1><p class="muted">Kenali pelanggan yang pernah bertransaksi di tokomu.</p></div></div>
+          <div class="stats-grid two-stats"><article class="stat-card"><div class="stat-top"><span>Total pelanggan</span><span class="stat-index">01 / CRM</span></div><strong id="customerTotal">0</strong><small class="stat-foot">Pelanggan unik</small></article><article class="stat-card"><div class="stat-top"><span>Pelanggan berulang</span><span class="stat-index">02 / RET</span></div><strong id="repeatCustomers">0</strong><small class="stat-foot">Lebih dari satu pesanan</small></article></div>
+          <div class="panel table-panel"><div class="panel-head padded-head"><div><h3>Daftar pelanggan</h3><p class="muted">Dibuat dari data pesanan toko.</p></div></div><div class="table-scroll"><table><thead><tr><th>NAMA</th><th>EMAIL</th><th>TOTAL PESANAN</th><th>TOTAL BELANJA</th></tr></thead><tbody id="customersBody"></tbody></table></div></div>
+        </section>
+
+        <section class="page" id="page-finance">
+          <div class="page-heading"><div><span class="eyebrow">RINGKASAN BISNIS</span><h1>Keuangan</h1><p class="muted">Lihat pendapatan dan riwayat transaksi tokomu.</p></div><button class="outline-btn" id="exportFinance">↓ Export CSV</button></div>
+          <div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Total omzet</span><span class="stat-index">01 / REV</span></div><strong id="financeRevenue">Rp0</strong><small class="stat-foot">Akumulasi pesanan selesai</small></article><article class="stat-card"><div class="stat-top"><span>Transaksi selesai</span><span class="stat-index">02 / PAID</span></div><strong id="financeCompleted">0</strong><small class="stat-foot">Pesanan berstatus selesai</small></article><article class="stat-card"><div class="stat-top"><span>Rata-rata transaksi</span><span class="stat-index">03 / AVG</span></div><strong id="financeAverage">Rp0</strong><small class="stat-foot">Nilai rata-rata pesanan selesai</small></article><article class="stat-card"><div class="stat-top"><span>Menunggu proses</span><span class="stat-index">04 / OPEN</span></div><strong id="financePending">0</strong><small class="stat-foot">Pesanan belum selesai</small></article></div>
+          <div class="panel table-panel"><div class="panel-head padded-head"><div><h3>Riwayat transaksi</h3><p class="muted">Semua aktivitas pembayaran toko.</p></div></div><div class="table-scroll"><table><thead><tr><th>ID TRANSAKSI</th><th>PELANGGAN</th><th>TANGGAL</th><th>METODE</th><th>NOMINAL</th><th>STATUS</th></tr></thead><tbody id="financeBody"></tbody></table></div></div>
+          <p class="finance-disclaimer">Catatan: angka keuangan di dashboard ini adalah data demo/lokal, bukan saldo pencairan atau rekening pembayaran.</p>
+        </section>
+
+        <section class="page" id="page-promotion">
+          <div class="page-heading"><div><span class="eyebrow">GROW YOUR STORE</span><h1>Promosi</h1><p class="muted">Siapkan penawaran menarik untuk pelanggan tokomu.</p></div></div>
+          <div class="promo-grid"><div class="promo-feature"><span class="eyebrow">KALA PICKS</span><h2>Buat pelanggan<br>jatuh hati pada<br>produkmu.</h2><p>Promosikan produk unggulan dan bangun cerita brand yang kuat.</p><button class="light-btn" data-goto="products">Pilih produk →</button><div class="promo-decoration">K.</div></div><div class="panel promo-card"><div class="promo-mark">K.</div><h3>Diskon produk</h3><p class="muted">Tambahkan harga promo pada produk pilihanmu.</p><button class="outline-btn" data-goto="products">Kelola harga</button></div></div>
+        </section>
+
+        <section class="page" id="page-settings">
+          <div class="page-heading"><div><span class="eyebrow">PREFERENSI</span><h1>Pengaturan</h1><p class="muted">Kelola profil akun dan preferensi dashboard.</p></div></div>
+          <div class="panel settings-panel"><div class="settings-row"><div><b>Profil pemilik</b><p class="muted">Nama yang digunakan untuk menyapa di dashboard.</p></div><input id="settingsOwner" placeholder="Nama pemilik"></div><div class="settings-row"><div><b>Mode tampilan</b><p class="muted">Dashboard Kala.id menggunakan tema terang.</p></div><span class="status-chip">Light mode</span></div><div class="settings-row"><div><b>Data demo</b><p class="muted">Hapus seluruh produk dan pesanan lokal dari browser ini.</p></div><button class="danger-btn" id="resetData">Reset data demo</button></div><div class="form-actions"><button class="primary-btn" id="saveSettings">Simpan profil</button></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal"><div class="modal-head"><div><span class="eyebrow">KATALOG TOKO</span><h2 id="modalTitle">Tambah produk</h2></div><button class="close-modal" data-close>×</button></div><form id="productForm"><input type="hidden" id="editProductId"><label>Nama produk<input id="productName" required maxlength="70" placeholder="Contoh: Basic Shirt"></label><div class="form-two"><label>Kategori<select id="productCategory"><option>Fashion</option><option>Elektronik</option><option>Kecantikan</option><option>Rumah Tangga</option><option>Aksesoris</option><option>Makanan & Minuman</option><option>Lainnya</option></select></label><label>Harga (Rp)<input id="productPrice" type="number" min="0" required placeholder="150000"></label></div><div class="form-two"><label>Stok<input id="productStock" type="number" min="0" required placeholder="20"></label><label>Status<select id="productStatus"><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></label></div><label>URL foto produk (opsional)<input id="productImage" type="url" placeholder="https://..."></label><label>Deskripsi<textarea id="productDescription" rows="3" placeholder="Jelaskan produk kamu..."></textarea></label><div class="modal-actions"><button type="button" class="outline-btn" data-close>Batal</button><button type="submit" class="primary-btn">Simpan produk</button></div></form></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
