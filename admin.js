@@ -1,113 +1,250 @@
-(() => {
+(async () => {
   const $ = (id) => document.getElementById(id);
-  const STORAGE_KEY = "kala_admin_demo_v1";
-  const defaultState = {
-    owner: "Rafa", email: "", store: {name:"Kala Store",slug:"kala-store",description:"Tempat cerita dan pilihan terbaikmu dimulai.",address:""},
-    products: [
-      {id:"PRD-001",name:"Essential Everyday Shirt",category:"Fashion",price:149000,stock:24,status:"active",description:"Kemeja basic nyaman untuk aktivitas sehari-hari.",image:""},
-      {id:"PRD-002",name:"Canvas Daily Tote",category:"Aksesoris",price:89000,stock:12,status:"active",description:"Tas kanvas minimalis.",image:""},
-      {id:"PRD-003",name:"Classic Ribbed Outer",category:"Fashion",price:189000,stock:0,status:"inactive",description:"Outer dengan bahan lembut.",image:""}
-    ],
-    orders: [
-      {id:"KLA-26001",customer:"Nadia Putri",email:"nadia@email.com",date:"2026-12-28",total:238000,status:"Menunggu",method:"Transfer bank"},
-      {id:"KLA-26002",customer:"Dimas Pratama",email:"dimas@email.com",date:"2026-12-27",total:149000,status:"Diproses",method:"QRIS"},
-      {id:"KLA-26003",customer:"Alya Rahma",email:"alya@email.com",date:"2026-12-26",total:327000,status:"Selesai",method:"E-wallet"},
-      {id:"KLA-26004",customer:"Nadia Putri",email:"nadia@email.com",date:"2026-12-25",total:89000,status:"Selesai",method:"Transfer bank"}
-    ]
-  };
-  let state;
-  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState); }
-  catch { state = JSON.parse(JSON.stringify(defaultState)); }
-  let activeOrderFilter = "all";
   const money = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  const toast = msg => { $("toast").textContent=msg; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),2600); };
+  const toast = msg => { $("toast").textContent=msg; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),3500); };
   const initials = s => (s||"K").trim().charAt(0).toUpperCase();
-  const statusClass = s => String(s).toLowerCase().replace(/\s/g,"");
-  function refreshIdentity(){
-    const store=state.store, owner=state.owner||"Pemilik Toko";
-    $("sideStoreName").textContent=store.name; $("storeAvatar").textContent=initials(store.name);
-    $("profileName").textContent=owner; $("profileInitial").textContent=initials(owner); $("topInitial").textContent=initials(owner);
-    $("welcomeName").textContent=owner.split(" ")[0]; $("bannerStoreName").textContent=store.name;
-    $("bannerStoreDesc").textContent=store.description||"Tempat cerita dan pilihan terbaikmu dimulai.";
-    $("viewStoreLink").href="#"; $("previewName").textContent=store.name; $("previewLogo").textContent=initials(store.name);
-    $("previewDesc").textContent=store.description||"Tempat cerita dan pilihan terbaikmu dimulai.";
-    $("navProductCount").textContent=state.products.length; $("navOrderCount").textContent=state.orders.filter(o=>o.status==="Menunggu").length;
+  const STATUS = { belum_bayar:"Menunggu", dikemas:"Diproses", dikirim:"Dikirim", selesai:"Selesai", batal:"Dibatalkan" };
+  const DESC = "Tempat cerita dan pilihan terbaikmu dimulai.";
+
+  let sb, user, store = null, products = [], orders = [], activeOrderFilter = "all";
+
+  try {
+    sb = await initSupabase();
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { location.href = "kala-login.html?next=admin"; return; }
+    user = session.user;
+  } catch (e) {
+    toast("Tidak bisa terhubung ke server.");
+    return;
   }
-  function renderOverview(){
-    const revenue=state.orders.filter(o=>o.status==="Selesai").reduce((a,o)=>a+o.total,0);
-    $("statRevenue").textContent=money(revenue); $("chartRevenue").textContent=money(revenue);
-    $("statOrders").textContent=state.orders.length; $("statProducts").textContent=state.products.filter(p=>p.status==="active").length;
-    $("statCustomers").textContent=new Set(state.orders.map(o=>o.email||o.customer)).size;
-    const latest=[...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-    $("recentOrders").innerHTML=latest.length?`<div class="table-scroll"><table><thead><tr><th>ID PESANAN</th><th>PELANGGAN</th><th>TANGGAL</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>${latest.map(orderRow).join("")}</tbody></table></div>`:`<div class="empty-state"><b>Belum ada pesanan</b><p>Pesanan pelanggan akan muncul di sini.</p></div>`;
+
+  async function load() {
+    const s = await sb.from("kala_stores").select("*").eq("owner_id", user.id).maybeSingle();
+    if (s.error) throw s.error;
+    store = s.data;
+    if (!store) return;
+    const [p, o] = await Promise.all([
+      sb.from("kala_products").select("*").eq("store_id", store.id).order("id", { ascending: false }),
+      sb.from("kala_orders").select("*").eq("store_id", store.id).order("id", { ascending: false })
+    ]);
+    if (p.error) throw p.error;
+    if (o.error) throw o.error;
+    products = p.data;
+    orders = o.data;
   }
-  function orderRow(o){return `<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.customer)}</td><td>${esc(o.date)}</td><td><b>${money(o.total)}</b></td><td><span class="status-badge ${statusClass(o.status)}">${esc(o.status)}</span></td></tr>`}
-  function renderProducts(){
-    const q=$("productSearch").value.toLowerCase(), f=$("productFilter").value;
-    const rows=state.products.filter(p=>(p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q))&&(f==="all"||p.status===f));
-    $("productsBody").innerHTML=rows.map(p=>`<tr><td><div class="product-cell"><div class="product-thumb">${p.image?`<img src="${esc(p.image)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9px">`:"✳"}</div><div><b>${esc(p.name)}</b><small>${esc(p.id)}</small></div></div></td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td><td>${p.stock}</td><td><span class="status-badge ${p.status}">${p.status==="active"?"Aktif":"Nonaktif"}</span></td><td><div class="row-actions"><button class="small-action" data-edit="${p.id}">Edit</button><button class="small-action" data-delete="${p.id}">Hapus</button></div></td></tr>`).join("");
-    $("productEmpty").hidden=rows.length>0;
+
+  const ownerName = () => store?.owner_name || user.user_metadata?.full_name || user.email.split("@")[0];
+  const revenueOf = o => o.total - o.shipping;
+  const dateOf = o => new Date(o.created_at).toLocaleDateString("sv-SE");
+  const badge = o => `<span class="status-badge ${STATUS[o.status].toLowerCase()}">${STATUS[o.status]}</span>`;
+  const customer = o => o.customer_name || "Pembeli";
+
+  function refreshIdentity() {
+    const name = store?.name || "Belum ada toko", owner = ownerName();
+    $("sideStoreName").textContent = name; $("storeAvatar").textContent = initials(name);
+    $("profileName").textContent = owner; $("profileInitial").textContent = initials(owner); $("topInitial").textContent = initials(owner);
+    $("welcomeName").textContent = owner.split(" ")[0]; $("bannerStoreName").textContent = name;
+    $("bannerStoreDesc").textContent = store?.description || DESC;
+    $("viewStoreLink").href = store ? `index.html?toko=${encodeURIComponent(store.slug)}` : "#";
+    $("previewName").textContent = name; $("previewLogo").textContent = initials(name);
+    $("previewDesc").textContent = store?.description || DESC;
+    const waiting = orders.filter(o => o.status === "dikemas").length;
+    $("navProductCount").textContent = products.length; $("navOrderCount").textContent = waiting;
+    $("notificationButton").querySelector("b").textContent = waiting;
   }
-  function renderOrders(){
-    const rows=state.orders.filter(o=>activeOrderFilter==="all"||o.status===activeOrderFilter).sort((a,b)=>b.date.localeCompare(a.date));
-    $("ordersBody").innerHTML=rows.map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.customer)}<small style="display:block;color:#aaa;margin-top:3px">${esc(o.email)}</small></td><td>${esc(o.date)}</td><td><b>${money(o.total)}</b></td><td><span class="status-badge ${statusClass(o.status)}">${esc(o.status)}</span></td><td><select class="order-status-select" data-order="${o.id}" aria-label="Ubah status pesanan">${["Menunggu","Diproses","Dikirim","Selesai","Dibatalkan"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("");
-    $("orderEmpty").hidden=rows.length>0;
+
+  function renderChart() {
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+    const values = days.map(d => orders.filter(o => o.status === "selesai" && dateOf(o) === d.toLocaleDateString("sv-SE"))
+      .reduce((a, o) => a + revenueOf(o), 0));
+    const max = Math.max(...values, 100000);
+    const line = values.map((v, i) => `${i ? "L" : "M"}${i * 620 / 6} ${185 - v / max * 175}`).join(" ");
+    const paths = document.querySelectorAll(".sales-chart > path");
+    paths[0].setAttribute("d", `${line} L620 190 L0 190Z`);
+    paths[1].setAttribute("d", line);
+    document.querySelector(".y-labels").innerHTML = [1, .75, .5, .25, 0].map(f => `<span>${Math.round(max * f / 1000)} rb</span>`).join("");
+    document.querySelector(".x-labels").innerHTML = days.map(d => `<span>${d.toLocaleDateString("id-ID", { weekday: "short" })}</span>`).join("");
+    $("chartRevenue").textContent = money(values.reduce((a, v) => a + v, 0));
   }
-  function renderCustomers(){
-    const map=new Map(); state.orders.forEach(o=>{const key=o.email||o.customer;const c=map.get(key)||{name:o.customer,email:o.email||"-",count:0,total:0};c.count++;c.total+=o.total;map.set(key,c)});
-    const arr=[...map.values()]; $("customerTotal").textContent=arr.length; $("repeatCustomers").textContent=arr.filter(c=>c.count>1).length;
-    $("customersBody").innerHTML=arr.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${c.count}</td><td><b>${money(c.total)}</b></td></tr>`).join("")||`<tr><td colspan="4">Belum ada data pelanggan.</td></tr>`;
+
+  function renderOverview() {
+    $("statRevenue").textContent = money(orders.filter(o => o.status === "selesai").reduce((a, o) => a + revenueOf(o), 0));
+    $("statOrders").textContent = orders.length;
+    $("statProducts").textContent = products.filter(p => p.is_active).length;
+    $("statCustomers").textContent = new Set(orders.map(o => o.user_id)).size;
+    const latest = orders.slice(0, 4);
+    $("recentOrders").innerHTML = latest.length
+      ? `<div class="table-scroll"><table><thead><tr><th>ID PESANAN</th><th>PELANGGAN</th><th>TANGGAL</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>${latest.map(o =>
+          `<tr><td><b>KALA-${o.id}</b></td><td>${esc(customer(o))}</td><td>${dateOf(o)}</td><td><b>${money(o.total)}</b></td><td>${badge(o)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty-state"><b>Belum ada pesanan</b><p>Pesanan pelanggan akan muncul di sini.</p></div>`;
+    renderChart();
   }
-  function renderFinance(){
-    const completed=state.orders.filter(o=>o.status==="Selesai"), revenue=completed.reduce((a,o)=>a+o.total,0);
-    $("financeRevenue").textContent=money(revenue); $("financeCompleted").textContent=completed.length;
-    $("financeAverage").textContent=money(completed.length?revenue/completed.length:0);
-    $("financePending").textContent=state.orders.filter(o=>!["Selesai","Dibatalkan"].includes(o.status)).length;
-    $("financeBody").innerHTML=[...state.orders].sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.customer)}</td><td>${esc(o.date)}</td><td>${esc(o.method||"-")}</td><td><b>${money(o.total)}</b></td><td><span class="status-badge ${statusClass(o.status)}">${esc(o.status)}</span></td></tr>`).join("")||`<tr><td colspan="6">Belum ada transaksi.</td></tr>`;
+
+  function renderProducts() {
+    const q = $("productSearch").value.toLowerCase(), f = $("productFilter").value;
+    const rows = products.filter(p => (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+      && (f === "all" || (f === "active") === p.is_active));
+    $("productsBody").innerHTML = rows.map(p => `<tr><td><div class="product-cell"><div class="product-thumb">${p.image ? `<img src="${esc(p.image)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:9px">` : "✳"}</div><div><b>${esc(p.name)}</b><small>PRD-${p.id}</small></div></div></td><td>${esc(p.category)}</td><td><b>${money(p.price)}</b></td><td>${p.stock}</td><td><span class="status-badge ${p.is_active ? "active" : "inactive"}">${p.is_active ? "Aktif" : "Nonaktif"}</span></td><td><div class="row-actions"><button class="small-action" data-edit="${p.id}">Edit</button><button class="small-action" data-delete="${p.id}">Hapus</button></div></td></tr>`).join("");
+    $("productEmpty").hidden = rows.length > 0;
   }
-  function renderAll(){refreshIdentity();renderOverview();renderProducts();renderOrders();renderCustomers();renderFinance();}
-  function showPage(name){
-    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
-    document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-    const active=document.querySelector(`.nav-item[data-page="${name}"]`);
-    $("breadcrumbPage").textContent=active?active.textContent.trim():name;
-    $("sidebar").classList.remove("open"); window.scrollTo({top:0,behavior:"smooth"});
+
+  // Penjual hanya bisa mengirim atau membatalkan; "Selesai" dikonfirmasi pembeli
+  function actions(o) {
+    const next = o.status === "dikemas" ? ["dikirim", "batal"] : o.status === "belum_bayar" ? ["batal"] : [];
+    if (!next.length) return "—";
+    return `<select class="order-status-select" data-order="${o.id}" aria-label="Ubah status pesanan"><option value="">Ubah status</option>${next.map(s => `<option value="${s}">${STATUS[s]}</option>`).join("")}</select>`;
   }
-  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));
-  $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-  $("notificationButton").addEventListener("click",()=>toast("Belum ada notifikasi baru."));
-  $("profileButton").addEventListener("click",()=>showPage("settings"));
-  $("productSearch").addEventListener("input",renderProducts); $("productFilter").addEventListener("change",renderProducts);
-  document.querySelectorAll(".order-tab").forEach(b=>b.addEventListener("click",()=>{activeOrderFilter=b.dataset.status;document.querySelectorAll(".order-tab").forEach(x=>x.classList.toggle("active",x===b));renderOrders()}));
-  $("ordersBody").addEventListener("change",e=>{const id=e.target.dataset.order;if(!id)return;const o=state.orders.find(x=>x.id===id);if(o){o.status=e.target.value;save();renderAll();toast("Status pesanan diperbarui.")}});
-  const modal=$("productModal"); const closeModal=()=>modal.classList.remove("open");
-  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeModal)); modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-  function openProduct(p){
-    $("productForm").reset(); $("editProductId").value=p?.id||""; $("modalTitle").textContent=p?"Edit produk":"Tambah produk";
-    if(p){$("productName").value=p.name;$("productCategory").value=p.category;$("productPrice").value=p.price;$("productStock").value=p.stock;$("productStatus").value=p.status;$("productImage").value=p.image||"";$("productDescription").value=p.description||""}
+
+  function renderOrders() {
+    const rows = orders.filter(o => activeOrderFilter === "all" || STATUS[o.status] === activeOrderFilter);
+    $("ordersBody").innerHTML = rows.map(o => `<tr><td><b>KALA-${o.id}</b><small style="display:block">${o.items.map(i => `${esc(i.name)} (${esc(i.size)}) ×${i.qty}`).join("<br>")}</small></td><td>${esc(customer(o))}<small style="display:block">${esc(o.customer_email)}<br>${esc(o.address)}</small></td><td>${dateOf(o)}</td><td><b>${money(o.total)}</b></td><td>${badge(o)}</td><td>${actions(o)}</td></tr>`).join("");
+    $("orderEmpty").hidden = rows.length > 0;
+  }
+
+  function renderCustomers() {
+    const map = new Map();
+    orders.filter(o => o.status !== "batal").forEach(o => {
+      const c = map.get(o.user_id) || { name: customer(o), email: o.customer_email || "-", count: 0, total: 0 };
+      c.count++; c.total += o.total; map.set(o.user_id, c);
+    });
+    const list = [...map.values()];
+    $("customerTotal").textContent = list.length; $("repeatCustomers").textContent = list.filter(c => c.count > 1).length;
+    $("customersBody").innerHTML = list.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${c.count}</td><td><b>${money(c.total)}</b></td></tr>`).join("") || `<tr><td colspan="4">Belum ada data pelanggan.</td></tr>`;
+  }
+
+  function renderFinance() {
+    const done = orders.filter(o => o.status === "selesai"), revenue = done.reduce((a, o) => a + revenueOf(o), 0);
+    $("financeRevenue").textContent = money(revenue); $("financeCompleted").textContent = done.length;
+    $("financeAverage").textContent = money(done.length ? revenue / done.length : 0);
+    $("financePending").textContent = orders.filter(o => !["selesai", "batal"].includes(o.status)).length;
+    $("financeBody").innerHTML = orders.map(o => `<tr><td><b>KALA-${o.id}</b></td><td>${esc(customer(o))}</td><td>${dateOf(o)}</td><td>${esc(o.payment)}</td><td><b>${money(o.total)}</b></td><td>${badge(o)}</td></tr>`).join("") || `<tr><td colspan="6">Belum ada transaksi.</td></tr>`;
+  }
+
+  function renderAll() { refreshIdentity(); renderOverview(); renderProducts(); renderOrders(); renderCustomers(); renderFinance(); }
+  async function refresh() {
+    try { await load(); renderAll(); }
+    catch (e) { toast("Gagal memuat: " + e.message); }
+  }
+
+  function showPage(name) {
+    if (!store && !["store", "settings"].includes(name)) { toast("Isi data toko dulu, lalu Simpan."); name = "store"; }
+    document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+    const active = document.querySelector(`.nav-item[data-page="${name}"]`);
+    $("breadcrumbPage").textContent = active ? active.textContent.trim() : name;
+    $("sidebar").classList.remove("open"); window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function fillStoreForm() {
+    $("inputStoreName").value = store?.name || ""; $("inputStoreSlug").value = store?.slug || "";
+    $("inputStoreDesc").value = store?.description || ""; $("inputOwner").value = ownerName();
+    $("inputEmail").value = store?.email || user.email; $("inputAddress").value = store?.address || "";
+    $("settingsOwner").value = ownerName();
+  }
+
+  async function saveStore(changes) {
+    const query = store
+      ? sb.from("kala_stores").update(changes).eq("id", store.id)
+      : sb.from("kala_stores").insert(changes);
+    const { error } = await query;
+    if (error) return toast(error.code === "23505" ? "Username toko sudah dipakai." : "Gagal: " + error.message);
+    const isNew = !store;
+    await refresh(); fillStoreForm(); toast("Informasi toko tersimpan.");
+    if (isNew) subscribe();
+  }
+
+  function subscribe() {
+    const filter = `store_id=eq.${store.id}`;
+    sb.channel("kala-admin")
+      .on("postgres_changes", { event: "*", schema: "public", table: "kala_orders", filter }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "kala_products", filter }, refresh)
+      .subscribe();
+  }
+
+  const modal = $("productModal");
+  const closeModal = () => modal.classList.remove("open");
+  function openProduct(p) {
+    if (!store) return showPage("store");
+    $("productForm").reset(); $("editProductId").value = p?.id || ""; $("modalTitle").textContent = p ? "Edit produk" : "Tambah produk";
+    if (p) {
+      $("productName").value = p.name; $("productCategory").value = p.category; $("productPrice").value = p.price;
+      $("productStock").value = p.stock; $("productStatus").value = p.is_active ? "active" : "inactive";
+      $("productImage").value = p.image || ""; $("productDescription").value = p.description || "";
+    }
     modal.classList.add("open");
   }
-  $("addProductBtn").addEventListener("click",()=>openProduct());
-  document.querySelectorAll('[data-action="add-product"]').forEach(b=>b.addEventListener("click",()=>openProduct()));
-  $("productsBody").addEventListener("click",e=>{
-    const edit=e.target.dataset.edit, del=e.target.dataset.delete;
-    if(edit)openProduct(state.products.find(p=>p.id===edit));
-    if(del&&confirm("Hapus produk ini dari katalog?")){state.products=state.products.filter(p=>p.id!==del);save();renderAll();toast("Produk berhasil dihapus.")}
+
+  document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+  document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.goto)));
+  $("mobileMenu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+  $("notificationButton").addEventListener("click", () => showPage("orders"));
+  $("profileButton").addEventListener("click", () => showPage("settings"));
+  $("productSearch").addEventListener("input", renderProducts);
+  $("productFilter").addEventListener("change", renderProducts);
+  document.querySelectorAll(".order-tab").forEach(b => b.addEventListener("click", () => {
+    activeOrderFilter = b.dataset.status;
+    document.querySelectorAll(".order-tab").forEach(x => x.classList.toggle("active", x === b));
+    renderOrders();
+  }));
+  $("ordersBody").addEventListener("change", async e => {
+    const id = e.target.dataset.order, status = e.target.value;
+    if (!id || !status) return;
+    const { error } = await sb.rpc("kala_seller_action", { p_order: Number(id), p_status: status });
+    if (error) toast(error.message); else toast("Status pesanan diperbarui.");
+    refresh();
   });
-  $("productForm").addEventListener("submit",e=>{
-    e.preventDefault();const id=$("editProductId").value;
-    const item={id:id||"PRD-"+Date.now().toString().slice(-7),name:$("productName").value.trim(),category:$("productCategory").value,price:Number($("productPrice").value),stock:Number($("productStock").value),status:$("productStatus").value,image:$("productImage").value.trim(),description:$("productDescription").value.trim()};
-    if(id){state.products=state.products.map(p=>p.id===id?item:p)}else state.products.unshift(item);
-    save();renderAll();closeModal();toast(id?"Produk diperbarui.":"Produk berhasil ditambahkan.");
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModal));
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+  $("addProductBtn").addEventListener("click", () => openProduct());
+  document.querySelectorAll('[data-action="add-product"]').forEach(b => b.addEventListener("click", () => openProduct()));
+  $("productsBody").addEventListener("click", async e => {
+    const edit = e.target.dataset.edit, del = e.target.dataset.delete;
+    if (edit) openProduct(products.find(p => p.id === Number(edit)));
+    if (del && confirm("Hapus produk ini dari katalog?")) {
+      const { error } = await sb.from("kala_products").delete().eq("id", Number(del));
+      if (error) return toast(error.code === "23503" ? "Produk sudah punya ulasan. Ubah jadi Nonaktif saja." : "Gagal: " + error.message);
+      toast("Produk dihapus."); refresh();
+    }
   });
-  function fillStoreForm(){ $("inputStoreName").value=state.store.name;$("inputStoreSlug").value=state.store.slug;$("inputStoreDesc").value=state.store.description;$("inputOwner").value=state.owner;$("inputEmail").value=state.email;$("inputAddress").value=state.store.address||""; }
-  $("storeForm").addEventListener("submit",e=>{e.preventDefault();state.store={name:$("inputStoreName").value.trim(),slug:$("inputStoreSlug").value.trim().toLowerCase(),description:$("inputStoreDesc").value.trim(),address:$("inputAddress").value.trim()};state.owner=$("inputOwner").value.trim();state.email=$("inputEmail").value.trim();save();renderAll();toast("Informasi toko berhasil disimpan.")});
-  $("settingsOwner").value=state.owner;
-  $("saveSettings").addEventListener("click",()=>{state.owner=$("settingsOwner").value.trim()||"Pemilik Toko";save();renderAll();fillStoreForm();toast("Profil berhasil disimpan.")});
-  $("resetData").addEventListener("click",()=>{if(confirm("Yakin ingin menghapus seluruh data demo dan mengembalikan data awal?")){state=JSON.parse(JSON.stringify(defaultState));save();fillStoreForm();$("settingsOwner").value=state.owner;renderAll();toast("Data demo direset.")}});
-  $("exportFinance").addEventListener("click",()=>{const rows=[["ID Transaksi","Pelanggan","Tanggal","Metode","Nominal","Status"],...state.orders.map(o=>[o.id,o.customer,o.date,o.method||"",o.total,o.status])];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kala-riwayat-transaksi.csv";a.click();URL.revokeObjectURL(a.href)});
-  fillStoreForm();renderAll();
+  $("productForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = $("editProductId").value;
+    const item = {
+      name: $("productName").value.trim(), category: $("productCategory").value,
+      price: Number($("productPrice").value), stock: Number($("productStock").value),
+      is_active: $("productStatus").value === "active",
+      image: $("productImage").value.trim(), description: $("productDescription").value.trim()
+    };
+    const { error } = id
+      ? await sb.from("kala_products").update(item).eq("id", Number(id))
+      : await sb.from("kala_products").insert({ ...item, store_id: store.id });
+    if (error) return toast(error.code === "23514" ? "Jangan pakai tanda < > \" dan URL foto harus https://" : "Gagal: " + error.message);
+    closeModal(); toast("Produk tersimpan."); refresh();
+  });
+  $("storeForm").addEventListener("submit", e => {
+    e.preventDefault();
+    saveStore({
+      name: $("inputStoreName").value.trim(), slug: $("inputStoreSlug").value.trim().toLowerCase(),
+      description: $("inputStoreDesc").value.trim(), address: $("inputAddress").value.trim(),
+      owner_name: $("inputOwner").value.trim(), email: $("inputEmail").value.trim()
+    });
+  });
+  $("saveSettings").addEventListener("click", () => {
+    if (!store) return showPage("store");
+    saveStore({ owner_name: $("settingsOwner").value.trim() });
+  });
+  $("logoutButton").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "kala-login.html?next=admin"; });
+  $("exportFinance").addEventListener("click", () => {
+    // awalan ' mencegah nama pembeli dibaca Excel sebagai rumus
+    const cell = v => `"${String(v ?? "").replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+    const rows = [["ID Transaksi","Pelanggan","Tanggal","Metode","Nominal","Status"],
+      ...orders.map(o => ["KALA-" + o.id, customer(o), dateOf(o), o.payment, o.total, STATUS[o.status]])];
+    const blob = new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kala-riwayat-transaksi.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  await refresh();
+  fillStoreForm();
+  if (store) subscribe(); else showPage("store");
 })();
