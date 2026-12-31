@@ -1,9 +1,11 @@
-/* Konfigurasi. Anon/publishable key Supabase memang boleh publik; keamanan diatur RLS di supabase/setup.sql. */
 const CONFIG = {
-  SUPABASE_URL: 'https://sjofbqiqvzujifrtyaeg.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_thg9LqXS7C4JdTX1oAFoxQ_kiQs6jFl',
-  CATEGORIES: ['Pria', 'Wanita', 'Outer', 'Celana', 'Aksesoris', 'Sepatu', 'Lainnya'],
-  PAYMENTS: ['QRIS', 'GoPay', 'BCA Virtual Account', 'COD'],
-  VOUCHER: { code: 'KALA20', percent: 20, minSubtotal: 100000 },
-  REVIEW: { minComment: 10, maxPhotos: 5, maxPhotoMB: 2, maxVideoMB: 20, maxVideoSeconds: 60 }
+    CURRENCY: 'Rp',
+    FREE_SHIPPING_THRESHOLD: 350000,
+    DEFAULT_SHIPPING_COST: 15000,
+    FLASH_SALE_DURATION_SECONDS: (2 * 3600) + (45 * 60) + 18,
+    CAROUSEL_INTERVAL_MS: 4500,
+    TOAST_DURATION_MS: 2400,
+    PROMOS: {
+        KALA20: { type: 'percentage', value: 20, label: 'KALA20' }
+    }
 };
