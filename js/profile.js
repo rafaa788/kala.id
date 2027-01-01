@@ -4,7 +4,7 @@
 
 const STATUS_LABEL = {
     belum_bayar: 'Belum Bayar', dikemas: 'Dikemas', dikirim: 'Dikirim',
-    selesai: 'Selesai', batal: 'Dibatalkan'
+    selesai: 'Diterima', batal: 'Dibatalkan'
 };
 const PAYMENTS = ['QRIS', 'GoPay', 'BCA Virtual Account', 'COD'];
 let sheetRefresh = null; // untuk memperbarui panel pesanan secara realtime
@@ -114,7 +114,7 @@ function openOrders(filter = null) {
                 <div class="flex justify-between gap-2">
                     <span>${esc(i.name)} (${esc(i.size)}, ${esc(i.color)}) ×${i.qty}</span>
                     ${o.status === 'selesai' && !myReviews.has(`${o.id}:${i.productId}`)
-                        ? `<button onclick="openReview(${o.id}, ${i.productId})" class="font-bold text-terracotta shrink-0">Nilai</button>` : ''}
+                        ? `<button onclick="openReview(${o.id}, ${i.productId})" class="font-bold text-terracotta shrink-0">Tulis Ulasan</button>` : ''}
                 </div>`).join('')}
             <p class="text-neutral-500">${esc(o.payment)} • ${esc(o.address)}</p>
             <p class="font-extrabold">Total ${formatRupiah(o.total)}</p>

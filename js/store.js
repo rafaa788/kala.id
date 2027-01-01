@@ -118,15 +118,3 @@ function subscribeRealtime() {
         .subscribe();
 }
 
-// Ulasan dari semua pembeli, tampil di detail produk
-async function loadReviews(productId) {
-    const { data } = await sb.from('kala_reviews').select('reviewer, rating, comment')
-        .eq('product_id', productId).order('id', { ascending: false }).limit(5);
-    const box = document.getElementById('product-reviews');
-    if (!box || state.modalProduct?.id !== productId) return;
-    box.innerHTML = `<p class="text-xs font-bold mb-2">Ulasan Pembeli</p>` + (data?.length
-        ? data.map(r => `<div class="p-3 rounded-2xl bg-surface mb-2 text-xs">
-              <p class="font-bold">${esc(r.reviewer)} <span class="text-amber-500">${'★'.repeat(r.rating)}</span></p>
-              <p class="text-neutral-600">${esc(r.comment)}</p></div>`).join('')
-        : `<p class="text-xs text-neutral-500">Belum ada ulasan.</p>`);
-}
